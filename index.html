@@ -82,6 +82,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 
 /* Customer account dashboard */
 .customer-welcome{background:linear-gradient(115deg,#4b2caf,#7956e8);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.customer-welcome h2{margin:5px 0;font-size:23px}.customer-welcome .muted{color:#e6ddff}.customer-quick{display:flex;gap:8px;flex-wrap:wrap}.customer-quick button{background:#fff;color:#5030c1}.customer-setting{display:flex;align-items:center;justify-content:space-between;width:100%;background:#fff;color:#29243d;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:15px 4px}.customer-setting:last-child{border-bottom:0}.customer-setting span:last-child{color:#7b65c9;font-size:22px}.customer-subpanel{padding:12px 4px 16px;border-bottom:1px solid var(--line)}.customer-subpanel details{padding:10px 0;border-bottom:1px solid var(--line)}.customer-subpanel summary{font-weight:700;cursor:pointer}.customer-social{display:flex;gap:12px;flex-wrap:wrap}.customer-social a{display:flex;align-items:center;gap:7px;color:#33275e;text-decoration:none;font-weight:700;padding:8px 10px;background:#f7f5ff;border-radius:12px}.customer-social b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;color:#fff}.customer-social .yt{background:#e62117}.customer-social .fb{background:#1877f2}.customer-social .ig{background:#c13584}.customer-social .tg{background:#229ed9}.customer-social p{flex-basis:100%}.customer-logout-wrap{display:flex;justify-content:center;padding:18px 0 28px}.customer-logout-wrap button{min-width:150px;background:#fff0f0;color:#c62828;border:1px solid #ffd5d5}
+ .admin-logout-btn{background:#fff1f0;color:#b42318;border:1px solid #f4c7c3;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer} .admin-logout-btn:hover{background:#ffe3e0}
 </style>
 </head>
 <body>
@@ -197,7 +198,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
     <div class="admin-side-bottom"><span class="admin-avatar">A</span><div><b>Administrator</b><small>BUYJI workspace</small></div></div>
   </aside>
   <div class="admin-main">
-    <div class="admin-topbar"><div><span class="admin-eyebrow">BUYJI / ADMIN</span><h2 id="adminPageTitle">Dashboard overview</h2></div><div class="admin-top-actions"><span class="admin-live"><i></i> Live data</span><button class="secondary" onclick="renderAdmin()">↻ Refresh</button></div></div>
+    <div class="admin-topbar"><div><span class="admin-eyebrow">BUYJI / ADMIN</span><h2 id="adminPageTitle">Dashboard overview</h2></div><div class="admin-top-actions"><span class="admin-live"><i></i> Live data</span><button class="secondary" onclick="renderAdmin()">↻ Refresh</button><button class="admin-logout-btn" onclick="logoutUser()">↪ Log out</button></div></div>
     <div id="adminAccess" class="admin-content">
       <div class="admin-welcome"><div><span>YOUR MARKETPLACE AT A GLANCE</span><h3>Welcome back, Admin 👋</h3><p>यहाँ से अपने orders, products और marketplace performance को manage करें।</p></div><div class="admin-welcome-icon">▥</div></div>
       <div class="admin-metrics">
