@@ -183,7 +183,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
   </div>
   <button style="margin-top:14px" onclick="addProduct()">Product प्रकाशित करें</button>
 </div>
-<div class="sectionhead"><h2>आपके प्रकाशित Products</h2></div><div class="panel" id="sellerProducts"></div>
+<div class="sectionhead"><h2>आपके Orders</h2></div><div class="panel" id="sellerOrders"><div class="empty">Orders लोड हो रहे हैं...</div></div><div class="sectionhead"><h2>आपके प्रकाशित Products</h2></div><div class="panel" id="sellerProducts"></div>
 </section>
 <section id="admin" class="hide">
 <div class="admin-shell">
@@ -335,7 +335,8 @@ async function placeOrder() {
       name: p.name,
       price: Number(p.price),
       qty: qty,
-      seller: p.seller || "BUYJI Seller"
+      seller: p.seller || "BUYJI Seller",
+      sellerUid: p.sellerUid || ""
     } : null;
   }).filter(Boolean);
 
@@ -360,6 +361,7 @@ async function placeOrder() {
     address,
     payment: document.getElementById("cpay").value,
     items,
+    sellerUids: [...new Set(items.map(item=>item.sellerUid).filter(Boolean))],
     subtotal,
     deliveryCharge,
     deliveryEstimate: shipping.deliveryEstimate || "",
@@ -428,6 +430,7 @@ async function renderSeller(){
       const mine=snap.docs.map(d=>({...d.data(),id:Number(d.id)}));
       list.innerHTML=mine.map(p=>`<div class="cartline"><span style="font-size:25px">${esc(p.emoji||"🛍️")}</span><div class="grow"><b>${esc(p.name)}</b><div class="muted">${esc(p.cat)} · Stock: ${Number(p.stock||0)}</div></div><b>${money(p.price)}</b><button class="smallbtn" onclick="deleteSellerProduct('${String(p.id)}')">हटाएँ</button></div>`).join("")||'<div class="empty">अभी आपने कोई Product प्रकाशित नहीं किया है।</div>';
       document.getElementById("sellerApplicationMessage").textContent="आपका Seller account approved है।";
+      await renderSellerOrders(user);
       return;
     }
     productPanel.classList.add("hide");applicationPanel.classList.remove("hide");
@@ -441,6 +444,45 @@ async function renderSeller(){
       document.querySelector('#sellerAccountPanel button').disabled=false;
     }
   }catch(error){list.innerHTML='<div class="empty">Seller जानकारी लोड नहीं हुई: '+esc(error.message)+'</div>';}
+}
+async function renderSellerOrders(user){
+  const box=document.getElementById("sellerOrders");
+  if(!box)return;
+  box.innerHTML='<div class="empty">आपके Orders लोड हो रहे हैं...</div>';
+  try{
+    const snap=await window.db.collection("orders").where("sellerUids","array-contains",user.uid).get();
+    const list=snap.docs.map(doc=>({...doc.data(),firestoreId:doc.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""));
+    box.innerHTML=list.length?list.map(o=>{
+      const mine=(o.items||[]).filter(item=>item.sellerUid===user.uid);
+      const items=mine.map(item=>esc(item.name)+" × "+Number(item.qty||0)).join(", ");
+      const canUpdate=(o.sellerUids||[]).length===1;
+      const statusOptions=["नया ऑर्डर","स्वीकार किया","डिलीवरी में","पूरा हुआ"];
+      return '<div class="orderline"><div class="grow"><b>'+esc(o.id||o.firestoreId)+' · '+esc(o.name||"Customer")+'</b><div class="muted">'+esc(o.date||"")+' · '+esc(o.phone||"")+'</div><div class="muted">'+items+'</div><div class="muted">'+esc(o.address||"")+'</div></div><div style="text-align:right;min-width:120px"><b>'+money(mine.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.qty||0),0))+'</b><div class="pill">'+esc(o.status||"नया ऑर्डर")+'</div>'+(canUpdate?'<select style="margin-top:7px;max-width:130px" onchange="updateSellerOrderStatus(\''+esc(o.firestoreId)+'\',this.value)">'+statusOptions.map(s=>'<option value="'+s+'" '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select>':'<small class="muted">Multi-seller order: Admin status update करेगा</small>')+'</div></div>';
+    }).join(""):'<div class="empty">अभी आपके नाम से कोई नया Order नहीं है।</div>';
+  }catch(error){
+    console.error("Seller orders load failed:",error);
+    box.innerHTML='<div class="empty">Orders लोड नहीं हुए: '+esc(error.message)+'</div>';
+  }
+}
+async function updateSellerOrderStatus(id,status){
+  const user=window.auth&&window.auth.currentUser;
+  const allowed=["स्वीकार किया","डिलीवरी में","पूरा हुआ"];
+  if(!user||!allowed.includes(status)){alert("यह Order Status मान्य नहीं है।");await renderSellerOrders(user);return;}
+  try{
+    const ref=window.db.collection("orders").doc(id),snap=await ref.get();
+    if(!snap.exists)throw new Error("Order नहीं मिला।");
+    const order=snap.data();
+    if(!(order.sellerUids||[]).includes(user.uid)||(order.sellerUids||[]).length!==1)throw new Error("आप इस Order को अपडेट नहीं कर सकते।");
+    const transitions={"नया ऑर्डर":"स्वीकार किया","स्वीकार किया":"डिलीवरी में","डिलीवरी में":"पूरा हुआ"};
+    if(transitions[order.status]!==status)throw new Error("Status क्रम से बदलें: नया → स्वीकार → डिलीवरी → पूरा।");
+    await ref.update({status});
+    alert("Order Status अपडेट हो गया।");
+    await renderSellerOrders(user);
+  }catch(error){
+    console.error("Seller order update failed:",error);
+    alert("Status अपडेट नहीं हुआ: "+error.message+"। Firestore Rules में Seller update अनुमति भी जरूरी है।");
+    if(user)await renderSellerOrders(user);
+  }
 }
 async function submitSellerApplication(){
   const user=window.auth&&window.auth.currentUser;
