@@ -21,6 +21,18 @@
         const list=snap.docs.map(d=>({...d.data(),firestoreId:d.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
         frame("सभी Orders","ग्राहकों के सभी ऑर्डर",list.map(o=>'<div class="orderline"><div class="grow"><b>'+safe(o.id||o.firestoreId)+' · '+safe(o.name||"Customer")+'</b><div class="muted">'+safe(o.phone||"")+' · '+safe(o.address||"")+'</div><div class="muted">'+(o.items||[]).map(i=>safe(i.name)+' × '+Number(i.qty||0)).join(", ")+'</div></div><div><b>'+window.money(o.total||0)+'</b><select onchange="updateStatus(\''+safe(o.firestoreId)+'\',this.value)">'+["नया ऑर्डर","स्वीकार किया","डिलीवरी में","पूरा हुआ","रद्द"].map(x=>'<option '+(o.status===x?"selected":"")+'>'+x+'</option>').join("")+'</select></div></div>').join("")||'<div class="empty">अभी कोई ऑर्डर नहीं है।</div>');return;
       }
+      if(view==="marketplace"){
+        const [m,s]=await Promise.all([window.db.collection("settings").doc("marketplace").get(),window.db.collection("settings").doc("shipping").get()]);
+        const x=m.exists?m.data():{},y=s.exists?s.data():{};
+        frame("Marketplace Settings","Commission और delivery configuration",
+          '<label>Seller commission (%)</label><input id="buyjiCommission" type="number" min="0" max="100" step="0.1" value="'+(Number.isFinite(Number(x.commissionRate))?Number(x.commissionRate):5)+'">'+
+          '<label>Delivery fee (₹)</label><input id="buyjiMarketFee" type="number" min="0" value="'+Number(y.deliveryFee||0)+'">'+
+          '<label>Free delivery above (₹) — 0 = बंद</label><input id="buyjiMarketFree" type="number" min="0" value="'+Number(y.freeAbove||0)+'">'+
+          '<label>Delivery estimate</label><input id="buyjiMarketEta" value="'+safe(y.deliveryEstimate||"")+'" placeholder="जैसे 2–4 दिन">'+
+          '<div class="setting-row"><span>Payment mode</span><b>Cash on Delivery only</b></div>'+
+          '<p class="admin-note">Online payment gateway अभी जुड़ा नहीं है।</p><button onclick="buyjiSaveMarketplace()">सभी Settings सेव करें</button>');
+        return;
+      }
       if(view==="shipping"){
         const d=await window.db.collection("settings").doc("shipping").get(),x=d.exists?d.data():{};
         frame("Delivery settings","डिलीवरी शुल्क और अनुमानित समय सेट करें",'<label>Delivery fee (₹)</label><input id="buyjiFee" type="number" min="0" value="'+Number(x.deliveryFee||0)+'"><label>Free delivery above (₹) — 0 = बंद</label><input id="buyjiFree" type="number" min="0" value="'+Number(x.freeAbove||0)+'"><label>Delivery estimate</label><input id="buyjiEta" value="'+safe(x.deliveryEstimate||"")+'" placeholder="जैसे 2–4 दिन"><button onclick="buyjiSaveShipping()">सेव करें</button>');return;
@@ -80,6 +92,23 @@
       alert("बदलाव सेव नहीं हुआ: "+(e.message||"Firebase अनुमति/कनेक्शन जाँचें।"));
       await window.renderBUYJIAdminExtra("visibility");
     }
+  };
+  window.buyjiSaveMarketplace=async function(){
+    if(!await adminOnly()){alert("केवल Admin यह बदलाव कर सकता है।");return;}
+    const commissionRate=Number($("buyjiCommission").value);
+    const deliveryFee=Number($("buyjiMarketFee").value);
+    const freeAbove=Number($("buyjiMarketFree").value);
+    const deliveryEstimate=$("buyjiMarketEta").value.trim();
+    if(!Number.isFinite(commissionRate)||commissionRate<0||commissionRate>100||!Number.isFinite(deliveryFee)||deliveryFee<0||!Number.isFinite(freeAbove)||freeAbove<0){
+      alert("कृपया सही मान भरें। Commission 0 से 100 के बीच होना चाहिए।");return;
+    }
+    await window.db.collection("settings").doc("marketplace").set({commissionRate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    await window.db.collection("settings").doc("shipping").set({deliveryFee,freeAbove,deliveryEstimate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    window.svMarketplaceConfig={commissionRate};
+    window.svShippingConfig={deliveryFee,freeAbove,deliveryEstimate};
+    window.svShippingLoaded=true;
+    alert("Marketplace Settings सेव हो गईं।");
+    await window.renderBUYJIAdminExtra("marketplace");
   };
   window.buyjiSaveShipping=async function(){
     if(!await adminOnly()){alert("केवल Admin यह बदलाव कर सकता है।");return;}
