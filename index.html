@@ -721,7 +721,7 @@ async function renderAdminSellerApplications(){
           ? '<button class="smallbtn" onclick="setSellerAccess(\''+a.applicationId+'\',\'reactivate\')">Reactivate</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+a.applicationId+'\',\'remove\')">Remove</button>'
           : a.status==="pending"
             ? '<button class="smallbtn" onclick="reviewSellerApplication(\''+a.applicationId+'\',\'approved\')">Approve</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="reviewSellerApplication(\''+a.applicationId+'\',\'rejected\')">Reject</button>'
-            : (u.sellerStatus==="removed" ? '<span class="muted">Seller access removed</span>' : '');
+            : (u.sellerStatus==="removed" ? '<span class="muted">Seller access removed</span>' : '') + '<button class="smallbtn" style="background:#b42318" onclick="permanentlyDeleteSellerData(\\''+a.applicationId+'\\')">Permanently Delete</button>';
       return '<div class="orderline"><div class="grow"><b>'+esc(a.shopName||u.shopName||"Shop")+'</b><div class="muted">'+esc(a.ownerName||u.name||"")+' · '+esc(a.phone||u.phone||"")+'</div><div class="muted">'+esc(a.email||u.email||"")+' · '+esc(a.city||"")+'</div><div class="muted">'+esc(a.address||"")+'</div><span class="pill">'+esc(state)+'</span></div><div style="display:flex;flex-direction:column;gap:6px">'+controls+'</div></div>';
     }).join("");
     const known=new Set(apps.map(a=>a.applicationId));
@@ -731,7 +731,7 @@ async function renderAdminSellerApplications(){
         ? '<button class="smallbtn" onclick="setSellerAccess(\''+u.sellerUid+'\',\'suspend\')">Suspend</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+u.sellerUid+'\',\'remove\')">Remove</button>'
         : u.role==="suspended"
           ? '<button class="smallbtn" onclick="setSellerAccess(\''+u.sellerUid+'\',\'reactivate\')">Reactivate</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+u.sellerUid+'\',\'remove\')">Remove</button>'
-          : '<span class="muted">Seller access removed</span>';
+          : '<span class="muted">Seller access removed</span><button class="smallbtn" style="background:#b42318" onclick="permanentlyDeleteSellerData(\\''+u.sellerUid+'\\')">Permanently Delete</button>';
       return '<div class="orderline"><div class="grow"><b>'+esc(u.shopName||"Seller")+'</b><div class="muted">'+esc(u.name||"")+' · '+esc(u.email||"")+'</div><span class="pill">'+state+'</span></div><div style="display:flex;flex-direction:column;gap:6px">'+controls+'</div></div>';
     }).join("");
     box.innerHTML='<div class="admin-card-head"><div><h3>Seller applications & accounts</h3><p>Seller को suspend, reactivate या remove करें। पुराने Orders सुरक्षित रहेंगे।</p></div><b>'+pending.length+' Pending</b></div>'+(applicationHtml+extraUsers||'<div class="empty">अभी कोई Seller application या account नहीं है।</div>');
@@ -765,6 +765,25 @@ async function setSellerAccess(uid,action){
     else if(action==="suspend")alert("Seller Suspend हो गया। Products छिपा दिए गए।");
     else alert("Seller फिर से चालू हो गया। Products दोबारा दिखने लगेंगे।");
   }catch(error){alert("Seller status अपडेट नहीं हुआ: "+error.message);}
+}
+async function permanentlyDeleteSellerData(uid){
+  if(!await isBUYJIAdmin()){alert("यह सुविधा केवल Admin के लिए है।");return;}
+  const typed=prompt("यह कार्रवाई Seller का Firestore profile, application और उसके सभी products स्थायी रूप से हटाएगी। पुराने Orders सुरक्षित रहेंगे। Firebase Authentication login अपने-आप delete नहीं होगा। पुष्टि के लिए DELETE लिखें:");
+  if(typed!=="DELETE")return;
+  try{
+    const productSnap=await window.db.collection("products").where("sellerUid","==",uid).get();
+    for(let i=0;i<productSnap.docs.length;i+=450){
+      const batch=window.db.batch();
+      productSnap.docs.slice(i,i+450).forEach(doc=>batch.delete(doc.ref));
+      await batch.commit();
+    }
+    const batch=window.db.batch();
+    batch.delete(window.db.collection("sellerApplications").doc(uid));
+    batch.delete(window.db.collection("users").doc(uid));
+    await batch.commit();
+    await renderAdminSellerApplications();
+    alert("Seller का Firestore profile, application और products हटा दिए गए। पुराने Orders सुरक्षित हैं। Authentication login अभी मौजूद है; उसे हटाने के लिए Firebase Admin SDK वाली secure Cloud Function deploy करनी होगी।");
+  }catch(error){alert("Permanent Firestore deletion पूरा नहीं हुआ: "+error.message);}
 }
 async function reviewSellerApplication(uid,status){
   if(!await isBUYJIAdmin()){alert("केवल Admin आवेदन approve कर सकता है।");return;}
