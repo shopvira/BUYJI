@@ -240,7 +240,7 @@ const cats=["सभी","किराना","फल और सब्जिय�
 function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
 function showTab(t){
-if(window.svUserRole==="admin" && ["home","auth"].includes(t)){t="admin";}
+if(window.svUserRole==="admin" && t==="account"){t="admin";}
 if(t==="auth" && window.auth?.currentUser && window.svUserRole!=="admin"){t="account";}
 ["home","cart","seller","admin","auth","wishlist","account"].forEach(x=>{
 let el=document.getElementById(x);
@@ -770,12 +770,9 @@ function loginUser(){
     const user=window.auth.currentUser;
     const profile=await window.db.collection("users").doc(user.uid).get();
     window.svUserRole=profile.exists?(profile.data().role||"customer"):"customer";
-    if(window.svUserRole==="admin"){
-      showTab("admin");
-      await renderAdmin();
-    }else{
-      showTab("home");
-    }
+    // Admin also lands on the normal customer storefront after login.
+    // The Account tab is mapped to the Admin panel in showTab().
+    showTab("home");
   })
   .catch(error=>{
     document.getElementById("authMessage").textContent=error.message;
