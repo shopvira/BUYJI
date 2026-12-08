@@ -1,0 +1,19 @@
+{
+  "name": "BUYJI — Everyday Shopping",
+  "short_name": "BUYJI",
+  "description": "हर दिन की खरीदारी, अब एक ही जगह",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6fb",
+  "theme_color": "#5b35d5",
+  "lang": "hi",
+  "icons": [
+    {
+      "src": "./assets/BUYJI-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
