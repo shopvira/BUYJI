@@ -607,14 +607,16 @@ function filterAdminCustomers(){
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
   if(button) button.classList.add("selected");
-  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals"};
-  document.getElementById("adminPageTitle").textContent=titles[view]||titles.overview;
+  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",staff:"Admin & Staff",reports:"Reports"};
+  document.getElementById("adminPageTitle").textContent=titles[view]||"BUYJI Management";
+  const access=document.getElementById("adminAccess"),extra=document.getElementById("adminExtra");
+  if(view==="overview"){access.classList.remove("hide");extra.classList.add("hide");renderAdmin();return;}
+  access.classList.add("hide");extra.classList.remove("hide");
   if(view==="products"){renderAdminProducts();}
   else if(view==="customers"){renderAdminCustomers();}
   else if(view==="sellers"){renderAdminSellerApplications();}
-  else if(view==="overview"){document.getElementById("adminAccess").classList.remove("hide");document.getElementById("adminExtra").classList.add("hide");renderAdmin();}
   else if(typeof window.renderBUYJIAdminExtra==="function"){window.renderBUYJIAdminExtra(view);}
-  else{renderAdmin();}
+  else{extra.innerHTML='<div class="empty">यह सुविधा अभी उपलब्ध नहीं है।</div>';}
 }
 async function renderAdminSellerApplications(){
   const box=document.getElementById("adminExtra");
