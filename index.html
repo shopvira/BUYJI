@@ -126,7 +126,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <div id="customerBanners" class="sv-banner-wrap"></div>
 <div class="searchrow"><input id="search" placeholder="सामान खोजें..." oninput="renderProducts()"><button onclick="document.getElementById('search').value='';renderProducts()">रीसेट</button></div>
 <div class="chips" id="categories"></div>
-<div class="sectionhead"><h2>आपके लिए सामान</h2><div class="row"><span class="muted" id="productCount"></span><button class="secondary smallbtn" onclick="showTab(\'wishlist\')">♡ Wishlist</button></div></div>
+<div class="sectionhead"><h2>आपके लिए सामान</h2><div class="row"><span class="muted" id="productCount"></span><button class="secondary smallbtn" onclick="showTab('wishlist')">♡ Wishlist</button></div></div>
 <div class="grid" id="products"></div>
 </section>
 <section id="cart" class="hide">
@@ -141,7 +141,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
  <div class="sectionhead"><h2>मेरे ऑर्डर और ट्रैकिंग</h2></div><div class="panel" id="customerAccountOrders"><div class="muted">ऑर्डर लोड हो रहे हैं...</div></div>
  <div class="sectionhead"><h2>सहायता / शिकायत</h2></div><div class="panel"><label>विषय</label><select id="svSupportTopic"><option>Order से जुड़ी समस्या</option><option>डिलीवरी में देरी</option><option>Return / Refund</option><option>Payment समस्या</option><option>Account सहायता</option><option>अन्य</option></select><label>अपनी समस्या लिखें</label><textarea id="svSupportMessage" rows="3" placeholder="अपनी समस्या विस्तार से लिखें"></textarea><button onclick="svSendSupport()">सहायता अनुरोध भेजें</button><p class="muted" id="svSupportStatus"></p><div id="svMySupport"></div></div>
 </section>
-<section id="wishlist" class="hide"><div class="sectionhead"><h2>♡ मेरी Wishlist</h2><button class="secondary smallbtn" onclick="showTab(\'home\')">खरीदारी जारी रखें</button></div><div class="panel" id="customerWishlist"><div class="empty">Wishlist लोड हो रही है...</div></div></section>
+<section id="wishlist" class="hide"><div class="sectionhead"><h2>♡ मेरी Wishlist</h2><button class="secondary smallbtn" onclick="showTab('home')">खरीदारी जारी रखें</button></div><div class="panel" id="customerWishlist"><div class="empty">Wishlist लोड हो रही है...</div></div></section>
 <section id="seller" class="hide">
 <div class="sectionhead"><h2>Seller Centre</h2><span class="pill">कमीशन 5%</span></div>
 <div class="panel" id="sellerAccountPanel">
