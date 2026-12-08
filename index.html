@@ -721,8 +721,9 @@ async function renderAdminSellerApplications(){
           ? '<button class="smallbtn" onclick="setSellerAccess(\''+a.applicationId+'\',\'reactivate\')">Reactivate</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+a.applicationId+'\',\'remove\')">Remove</button>'
           : a.status==="pending"
             ? '<button class="smallbtn" onclick="reviewSellerApplication(\''+a.applicationId+'\',\'approved\')">Approve</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="reviewSellerApplication(\''+a.applicationId+'\',\'rejected\')">Reject</button>'
-            : (u.sellerStatus==="removed" ? '<span class="muted">Seller access removed</span>' : '') + '<button class="smallbtn" style="background:#b42318" onclick="permanentlyDeleteSellerData(\''+a.applicationId+'\')">Permanently Delete</button>';
-      return '<div class="orderline"><div class="grow"><b>'+esc(a.shopName||u.shopName||"Shop")+'</b><div class="muted">'+esc(a.ownerName||u.name||"")+' · '+esc(a.phone||u.phone||"")+'</div><div class="muted">'+esc(a.email||u.email||"")+' · '+esc(a.city||"")+'</div><div class="muted">'+esc(a.address||"")+'</div><span class="pill">'+esc(state)+'</span></div><div style="display:flex;flex-direction:column;gap:6px">'+controls+'</div></div>';
+            : (u.sellerStatus==="removed" ? '<span class="muted">Seller access removed</span>' : '');
+      const deleteBtn='<button class="smallbtn" style="background:#b42318" onclick="permanentlyDeleteSellerData(\''+a.applicationId+'\')">Permanently Delete</button>';
+      return '<div class="orderline"><div class="grow"><b>'+esc(a.shopName||u.shopName||"Shop")+'</b><div class="muted">'+esc(a.ownerName||u.name||"")+' · '+esc(a.phone||u.phone||"")+'</div><div class="muted">'+esc(a.email||u.email||"")+' · '+esc(a.city||"")+'</div><div class="muted">'+esc(a.address||"")+'</div><span class="pill">'+esc(state)+'</span></div><div style="display:flex;flex-direction:column;gap:6px">'+controls+deleteBtn+'</div></div>';
     }).join("");
     const known=new Set(apps.map(a=>a.applicationId));
     const extraUsers=users.filter(u=>!known.has(u.sellerUid)).map(u=>{
@@ -731,8 +732,9 @@ async function renderAdminSellerApplications(){
         ? '<button class="smallbtn" onclick="setSellerAccess(\''+u.sellerUid+'\',\'suspend\')">Suspend</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+u.sellerUid+'\',\'remove\')">Remove</button>'
         : u.role==="suspended"
           ? '<button class="smallbtn" onclick="setSellerAccess(\''+u.sellerUid+'\',\'reactivate\')">Reactivate</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+u.sellerUid+'\',\'remove\')">Remove</button>'
-          : '<span class="muted">Seller access removed</span><button class="smallbtn" style="background:#b42318" onclick="permanentlyDeleteSellerData(\''+u.sellerUid+'\')">Permanently Delete</button>';
-      return '<div class="orderline"><div class="grow"><b>'+esc(u.shopName||"Seller")+'</b><div class="muted">'+esc(u.name||"")+' · '+esc(u.email||"")+'</div><span class="pill">'+state+'</span></div><div style="display:flex;flex-direction:column;gap:6px">'+controls+'</div></div>';
+          : '<span class="muted">Seller access removed</span>';
+      const deleteBtn='<button class="smallbtn" style="background:#b42318" onclick="permanentlyDeleteSellerData(\''+u.sellerUid+'\')">Permanently Delete</button>';
+      return '<div class="orderline"><div class="grow"><b>'+esc(u.shopName||"Seller")+'</b><div class="muted">'+esc(u.name||"")+' · '+esc(u.email||"")+'</div><span class="pill">'+state+'</span></div><div style="display:flex;flex-direction:column;gap:6px">'+controls+deleteBtn+'</div></div>';
     }).join("");
     box.innerHTML='<div class="admin-card-head"><div><h3>Seller applications & accounts</h3><p>Seller को suspend, reactivate या remove करें। पुराने Orders सुरक्षित रहेंगे।</p></div><b>'+pending.length+' Pending</b></div>'+(applicationHtml+extraUsers||'<div class="empty">अभी कोई Seller application या account नहीं है।</div>');
   }catch(error){box.innerHTML='<div class="empty">Seller जानकारी लोड नहीं हुई: '+esc(error.message)+'</div>';}
