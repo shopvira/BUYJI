@@ -11,7 +11,7 @@
   window.svRenderDeliveryArea=async function(){
     const box=$("deliveryArea");if(!box)return;
     const user=window.auth&&window.auth.currentUser;
-    if(!user){box.innerHTML='<div class="panel"><h3>BUYJI Delivery Partner</h3><p class="muted">Delivery Partner बनने या अपनी डिलीवरी देखने के लिए Login करें।</p><button onclick="setAuthMode(\\'login\\');showTab(\\'auth\\')">Login करें</button></div>';return;}
+    if(!user){box.innerHTML='<div class="panel"><h3>BUYJI Delivery Partner</h3><p class="muted">Delivery Partner बनने या अपनी डिलीवरी देखने के लिए Login करें।</p><button onclick="setAuthMode(\'login\');showTab(\'auth\')">Login करें</button></div>';return;}
     box.innerHTML='<div class="panel"><div class="empty">आपकी जानकारी लोड हो रही है...</div></div>';
     try{
       const [profileDoc,appDoc]=await Promise.all([
@@ -25,7 +25,7 @@
         box.innerHTML='<div class="panel"><div class="sectionhead"><h3>मेरी डिलीवरी</h3><button class="secondary smallbtn" onclick="svRenderDeliveryArea()">Refresh</button></div><p class="muted">ऑर्डर उठाने और ग्राहक तक पहुँचाने के बाद स्थिति अपडेट करें।</p>'+
           (jobs.length?jobs.map(o=>{
             const state=o.deliveryStatus||"assigned";
-            const action=state==="assigned"?'<button onclick="svUpdateDeliveryStatus(\\''+esc(o.firestoreId)+'\\',\\'picked_up\\')">सामान उठा लिया</button>':state==="picked_up"?'<button onclick="svUpdateDeliveryStatus(\\''+esc(o.firestoreId)+'\\',\\'delivered\\')">डिलीवरी पूरी करें</button>':'<span class="pill">डिलीवरी पूरी</span>';
+            const action=state==="assigned"?'<button onclick="svUpdateDeliveryStatus(\''+esc(o.firestoreId)+'\',\'picked_up\')">सामान उठा लिया</button>':state==="picked_up"?'<button onclick="svUpdateDeliveryStatus(\''+esc(o.firestoreId)+'\',\'delivered\')">डिलीवरी पूरी करें</button>':'<span class="pill">डिलीवरी पूरी</span>';
             return '<div class="orderline"><div class="grow"><b>'+esc(o.id||o.firestoreId)+'</b><div class="muted">'+esc(o.name||"ग्राहक")+' · '+esc(o.phone||"")+'</div><div class="muted">'+esc(o.address||"")+'</div><div class="muted">'+(o.items||[]).map(i=>esc(i.name)+" × "+Number(i.qty||0)).join(", ")+'</div><div class="pill">'+(state==="assigned"?"नया असाइनमेंट":state==="picked_up"?"सामान रास्ते में":"पूरा हुआ")+'</div></div><div>'+action+'</div></div>';
           }).join(""):'<div class="empty">अभी कोई डिलीवरी असाइन नहीं हुई है।</div>')+'</div>';
         return;
@@ -81,13 +81,13 @@
       const pending=apps.filter(x=>x.status==="pending");
       const appHtml=apps.map(a=>{
         const status=a.status||"pending";
-        const actions=status==="pending"?'<button class="smallbtn" onclick="svReviewDeliveryApplication(\\''+esc(a.uid)+'\\',\\'approved\\')">Approve</button><button class="smallbtn" onclick="svReviewDeliveryApplication(\\''+esc(a.uid)+'\\',\\'rejected\\')">Reject</button>':"";
+        const actions=status==="pending"?'<button class="smallbtn" onclick="svReviewDeliveryApplication(\''+esc(a.uid)+'\',\'approved\')">Approve</button><button class="smallbtn" onclick="svReviewDeliveryApplication(\''+esc(a.uid)+'\',\'rejected\')">Reject</button>':"";
         return '<div class="orderline"><div class="grow"><b>'+esc(a.name||"Delivery Partner")+'</b><div class="muted">'+esc(a.phone||"")+' · '+esc(a.city||"")+' · '+esc(a.vehicle||"")+'</div><span class="pill">'+esc(status)+'</span></div>'+actions+'</div>';
       }).join("")||'<div class="empty">अभी कोई Delivery आवेदन नहीं है।</div>';
       const ready=ordersSnap.docs.map(d=>({...d.data(),firestoreId:d.id})).filter(o=>o.status==="तैयार है"&&(o.sellerUids||[]).length===1&&!o.deliveryUid);
       const driverOptions=drivers.map(d=>'<option value="'+esc(d.uid)+'">'+esc(d.name||d.email||d.uid)+' · '+esc(d.phone||"")+'</option>').join("");
-      const readyHtml=ready.map(o=>'<div class="orderline"><div class="grow"><b>'+esc(o.id||o.firestoreId)+' · '+esc(o.name||"ग्राहक")+'</b><div class="muted">'+esc(o.address||"")+' · '+esc(o.phone||"")+'</div></div><div style="min-width:170px"><select id="dpAssign_'+esc(o.firestoreId)+'"><option value="">Delivery Boy चुनें</option>'+driverOptions+'</select><button class="smallbtn" style="margin-top:6px" onclick="svAssignDelivery(\\''+esc(o.firestoreId)+'\\',document.getElementById(\\'dpAssign_'+esc(o.firestoreId)+'\\').value)">Assign करें</button></div></div>').join("")||'<div class="empty">अभी कोई तैयार और unassigned ऑर्डर नहीं है। Single-seller ऑर्डर ही इस चरण में assign होंगे।</div>';
-      const driverHtml=drivers.map(d=>'<div class="orderline"><div class="grow"><b>'+esc(d.name||"Delivery Partner")+'</b><div class="muted">'+esc(d.phone||"")+' · '+esc(d.email||"")+'</div></div><span class="pill">Active</span><button class="smallbtn" onclick="svSuspendDelivery(\\''+esc(d.uid)+'\\')">Suspend</button></div>').join("")||'<div class="empty">अभी कोई Active Delivery Partner नहीं है।</div>';
+      const readyHtml=ready.map(o=>'<div class="orderline"><div class="grow"><b>'+esc(o.id||o.firestoreId)+' · '+esc(o.name||"ग्राहक")+'</b><div class="muted">'+esc(o.address||"")+' · '+esc(o.phone||"")+'</div></div><div style="min-width:170px"><select id="dpAssign_'+esc(o.firestoreId)+'"><option value="">Delivery Boy चुनें</option>'+driverOptions+'</select><button class="smallbtn" style="margin-top:6px" onclick="svAssignDelivery(\''+esc(o.firestoreId)+'\',document.getElementById(\'dpAssign_'+esc(o.firestoreId)+'\').value)">Assign करें</button></div></div>').join("")||'<div class="empty">अभी कोई तैयार और unassigned ऑर्डर नहीं है। Single-seller ऑर्डर ही इस चरण में assign होंगे।</div>';
+      const driverHtml=drivers.map(d=>'<div class="orderline"><div class="grow"><b>'+esc(d.name||"Delivery Partner")+'</b><div class="muted">'+esc(d.phone||"")+' · '+esc(d.email||"")+'</div></div><span class="pill">Active</span><button class="smallbtn" onclick="svSuspendDelivery(\''+esc(d.uid)+'\')">Suspend</button></div>').join("")||'<div class="empty">अभी कोई Active Delivery Partner नहीं है।</div>';
       box.innerHTML='<div class="admin-card"><div class="admin-card-head"><div><h3>Delivery Partner आवेदन</h3><p>'+pending.length+' आवेदन मंजूरी के इंतजार में</p></div><button class="secondary" onclick="svRenderAdminDelivery()">Refresh</button></div>'+appHtml+'</div><div class="admin-card" style="margin-top:12px"><div class="admin-card-head"><div><h3>Active Delivery Boys</h3><p>मंजूर किए गए Delivery Partners</p></div></div>'+driverHtml+'</div><div class="admin-card" style="margin-top:12px"><div class="admin-card-head"><div><h3>Ready Orders — Assign Delivery</h3><p>Seller द्वारा सामान तैयार बताने के बाद assign करें।</p></div></div>'+readyHtml+'</div>';
     }catch(e){box.innerHTML='<div class="admin-card empty">'+esc(e.message)+'</div>';}
   };
@@ -133,9 +133,9 @@
   if(typeof oldAdminView==="function")window.adminView=function(view,button){oldAdminView(view,button);if(view==="delivery")$("adminPageTitle").textContent="Delivery Management";};
   document.addEventListener("DOMContentLoaded",function(){
     const nav=document.querySelector(".nav");
-    if(nav&&!document.getElementById("nav-delivery"))nav.insertAdjacentHTML("beforeend",'<button id="nav-delivery" onclick="showTab(\\'delivery\\')">🚚 Delivery Partner</button>');
+    if(nav&&!document.getElementById("nav-delivery"))nav.insertAdjacentHTML("beforeend",'<button id="nav-delivery" onclick="showTab(\'delivery\')">🚚 Delivery Partner</button>');
     const side=document.querySelector(".admin-side");
-    if(side&&!document.getElementById("admin-delivery-link"))side.insertAdjacentHTML("beforeend",'<button id="admin-delivery-link" class="admin-link" onclick="adminView(\\'delivery\\',this)">🚚 <span>Delivery Management</span></button>');
+    if(side&&!document.getElementById("admin-delivery-link"))side.insertAdjacentHTML("beforeend",'<button id="admin-delivery-link" class="admin-link" onclick="adminView(\'delivery\',this)">🚚 <span>Delivery Management</span></button>');
   });
   if(window.auth&&window.auth.onAuthStateChanged)window.auth.onAuthStateChanged(function(user){
     if(user&&$("delivery")&&!$("delivery").classList.contains("hide"))window.svRenderDeliveryArea();
