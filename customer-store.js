@@ -12,8 +12,8 @@
   };
   window.svRenderWishlist=function(){
     const box=document.getElementById("customerWishlist"); if(!box)return;
-    const list=getWishlist(), products=window.products||[];
-    const saved=products.filter(p=>list.includes(String(p.id)));
+    const list=getWishlist(), catalogue=(typeof products!=="undefined"?products:[]);
+    const saved=catalogue.filter(p=>list.includes(String(p.id)));
     box.innerHTML=saved.length?saved.map(p=>'<div class="cartline"><div class="grow"><b>'+String(p.emoji||"🛍️")+' '+window.esc(p.name||p.title||"Product")+'</b><div class="muted">'+window.money(p.price)+'</div></div><button onclick="addToCart('+Number(p.id)+')">कार्ट में डालें</button><button class="secondary smallbtn" onclick="svToggleWishlist('+Number(p.id)+')">हटाएँ</button></div>').join(""):'<div class="empty">आपकी Wishlist खाली है।</div>';
   };
   window.svSendSupport=async function(){
