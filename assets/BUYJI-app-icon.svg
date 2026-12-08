@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">BUYJI App Icon</title>
+<desc id="desc">Premium purple and gold shopping bag icon with a bold B and shopping cart symbol.</desc>
+<defs>
+  <linearGradient id="bg" x1="40" y1="20" x2="470" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#7628F5"/><stop offset=".48" stop-color="#39108E"/><stop offset="1" stop-color="#160746"/></linearGradient>
+  <linearGradient id="bag" x1="150" y1="110" x2="360" y2="405" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9D0FF"/></linearGradient>
+  <linearGradient id="gold" x1="70" y1="360" x2="450" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#FF8A00"/><stop offset=".5" stop-color="#FFD83D"/><stop offset="1" stop-color="#FFF09A"/></linearGradient>
+  <radialGradient id="shine" cx="0" cy="0" r="1" gradientTransform="matrix(280 0 0 240 100 55)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF" stop-opacity=".22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="85" y="90" width="350" height="390" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="13"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect width="512" height="512" rx="112" fill="url(#shine)"/>
+<path d="M40 160C105 77 195 42 292 47" stroke="#C8A8FF" stroke-opacity=".28" stroke-width="12" stroke-linecap="round"/>
+<path d="M57 190C100 146 139 124 184 117" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="263" cy="426" rx="145" ry="24" fill="#09021F" opacity=".55" filter="url(#shadow)"/>
+<path d="M177 157C177 112 202 83 255 83C308 83 335 112 335 157" fill="none" stroke="#F8F5FF" stroke-width="22" stroke-linecap="round"/>
+<path d="M127 160C127 145 139 133 154 133H358C373 133 385 145 385 160L405 380C407 401 391 419 370 419H142C121 419 105 401 107 380L127 160Z" fill="url(#bag)" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M255 183C255 183 199 183 199 236V300C199 353 255 353 255 353H290C337 353 356 329 356 300C356 279 344 263 325 253C340 242 347 228 347 211C347 180 321 163 287 163H255V183ZM256 214H286C306 214 314 221 314 235C314 249 305 256 285 256H256V214ZM256 286H291C311 286 321 294 321 309C321 324 311 332 291 332H256V286Z" fill="#4A1BA8"/>
+<path d="M105 351C160 382 223 394 291 380C351 368 399 336 431 292" fill="none" stroke="url(#gold)" stroke-width="23" stroke-linecap="round"/>
+<path d="M399 283L433 291L414 321" fill="none" stroke="#FFD84B" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(206 276)" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0H17L31 57H91L106 17H24"/>
+<circle cx="43" cy="76" r="7" fill="#FFFFFF" stroke="none"/><circle cx="84" cy="76" r="7" fill="#FFFFFF" stroke="none"/>
+</g>
+<path d="M126 171H172" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+<circle cx="393" cy="125" r="19" fill="#FFD83D"/><path d="M385 125L391 131L402 118" fill="none" stroke="#4A1BA8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
