@@ -77,6 +77,8 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
  .sv-mobile-bottom button.active{color:var(--brand);background:#f0ebff;border-radius:14px}
 }
 
+
+.category-image{width:25px;height:25px;object-fit:contain;vertical-align:middle;flex:0 0 auto}.chip{display:inline-flex;align-items:center;gap:7px}.sv-mobile-category button{display:inline-flex;align-items:center;gap:6px}.sv-shortcuts button .category-image{width:31px;height:31px}
 </style>
 </head>
 <body>
@@ -239,12 +241,13 @@ if(t==="seller")renderSeller();
 if(t==="admin")renderAdmin();
 window.scrollTo({top:0,behavior:"smooth"});
 }
+function svCategoryVisual(category){if(category==="फल और सब्जियाँ")return '<img class="category-image" src="./assets/category-fruits.svg" alt="फल" loading="lazy">';if(category==="साग")return '<img class="category-image" src="./assets/category-spinach.svg" alt="पालक" loading="lazy">';return '';}
 function renderCats(){
- document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick='svSelectCategory(${JSON.stringify(c)})'>${c}</button>`).join("");
+ document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick='svSelectCategory(${JSON.stringify(c)})'>${svCategoryVisual(c)}${c}</button>`).join("");
  const mobileCats=document.getElementById("svMobileCategory");
  if(mobileCats)mobileCats.innerHTML=cats.map(c=>`<button class="${c===activeCat?'active':''}" onclick='svSelectCategory(${JSON.stringify(c)})'>${c}</button>`).join("");
  const shortcuts=document.getElementById("svMobileShortcuts");
- if(shortcuts)shortcuts.innerHTML=cats.filter(c=>c!=="सभी").slice(0,4).map((c,i)=>`<button onclick='svSelectCategory(${JSON.stringify(c)})'><span>${["🛒","🥬","🏠","🧴"][i]||"🛍️"}</span>${c}</button>`).join("");
+ if(shortcuts)shortcuts.innerHTML=cats.filter(c=>c!=="सभी").slice(0,4).map((c,i)=>`<button onclick='svSelectCategory(${JSON.stringify(c)})'>${svCategoryVisual(c)||`<span>${["🛒","🥬","🏠","🧴"][i]||"🛍️"}</span>`}${c}</button>`).join("");
 }
 function svCategoryKey(value){return String(value||"").toLowerCase().replace(/[ँं]/g,"").replace(/\s+/g,"").replace(/[^a-z0-9\u0900-\u097f]/g,"");}
 function svInferredCategory(product){
