@@ -88,10 +88,18 @@
     window.svShippingConfig={deliveryFee,freeAbove,deliveryEstimate};window.svShippingLoaded=true;alert("Delivery settings सेव हो गईं।");
   };
   window.buyjiAddCategory=async function(){
-    if(!await adminOnly())return;const name=$("buyjiCategoryName").value.trim();if(!name)return alert("Category का नाम लिखें।");
-    await window.db.collection("categories").add({name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    if(typeof cats!=="undefined"&&!cats.includes(name)){cats.push(name);window.renderCats?.();}
-    await window.renderBUYJIAdminExtra("categories");
+    try{
+      if(!await adminOnly())throw new Error("केवल Admin Category जोड़ सकता है।");
+      const name=$("buyjiCategoryName").value.trim().replace(/\\s+/g," ");
+      if(!name)throw new Error("Category का नाम लिखें।");
+      if(name.length>40)throw new Error("Category का नाम 40 अक्षरों से छोटा रखें।");
+      if(name==="सभी")throw new Error("यह नाम सुरक्षित है और इस्तेमाल नहीं किया जा सकता।");
+      const snap=await window.db.collection("categories").get();
+      if(snap.docs.some(d=>String(d.data().name||"").trim().toLowerCase()===name.toLowerCase()))throw new Error("यह Category पहले से मौजूद है।");
+      await window.db.collection("categories").add({name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      $("buyjiCategoryName").value="";
+      await window.renderBUYJIAdminExtra("categories");
+    }catch(error){console.error("BUYJI category save failed:",error);alert("Category सेव नहीं हुई: "+(error.message||"Firebase अनुमति जाँचें।"));}
   };
   window.buyjiAddCoupon=async function(){
     if(!await adminOnly())return;const code=$("buyjiCouponCode").value.trim().toUpperCase(),value=Number($("buyjiCouponValue").value),type=$("buyjiCouponType").value;
