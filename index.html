@@ -161,7 +161,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
   <h3 style="margin-top:0">नया Product प्रकाशित करें</h3>
   <div class="formgrid">
     <div><label>Product का नाम</label><input id="pname" placeholder="जैसे सरसों तेल 1 लीटर"></div>
-    <div><label>Category</label><select id="pcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
+    <div><label>Category</label><select id="pcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>साग</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
     <div><label>कीमत (₹)</label><input id="pprice" type="number" min="1" placeholder="100"></div>
     <div><label>Stock quantity</label><input id="pstock" type="number" min="0" placeholder="10"></div>
     <div><label>Product emoji</label><input id="pemoji" placeholder="🛍️" maxlength="4"></div>
@@ -223,7 +223,7 @@ let products=JSON.parse(localStorage.getItem("sv_products")||"null")||starter;
 let cart=JSON.parse(localStorage.getItem("sv_cart")||"{}");
 let orders=JSON.parse(localStorage.getItem("sv_orders")||"[]");
 let activeCat="सभी";
-const cats=["सभी","किराना","फल और सब्जियाँ","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"];
+const cats=["सभी","किराना","फल और सब्जियाँ","साग","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"];
 function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
 function showTab(t){
@@ -257,7 +257,7 @@ function svInferredCategory(product){
 function svProductCategory(p){const v=p.cat??p.category??p.categoryName??p.category_name??p.categoryTitle??"";return String(typeof v==="object"?(v.name||v.title||v.label||""):v).trim()||svInferredCategory(p)||"अन्य";}
 function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||p.title||"Product"),cat=svProductCategory(p);const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=svProductCategory(p),name=String(p.name||p.title||"Product");return `<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"BUYJI Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
-function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function updateCount(){const count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("cartCount").textContent=count;const mobile=document.getElementById("svBottomCart");if(mobile)mobile.textContent=count;}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
 let svShippingConfig={deliveryFee:0,freeAbove:0,deliveryEstimate:""};
 let svShippingLoaded=false;
@@ -510,7 +510,7 @@ async function renderAdminProducts(){
       <h3 style="margin:0 0 8px">＋ नया Product जोड़ें</h3>
       <div class="formgrid">
         <div><label>प्रोडक्ट का नाम</label><input id="adminPname" placeholder="जैसे चाय 1 किलो"></div>
-        <div><label>कैटेगरी</label><select id="adminPcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
+        <div><label>कैटेगरी</label><select id="adminPcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>साग</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
         <div><label>कीमत (₹)</label><input id="adminPprice" type="number" min="1" placeholder="100"></div>
         <div><label>दुकान / Seller</label><input id="adminPseller" placeholder="BUYJI Store"></div>
         <div><label>Emoji / आइकन</label><input id="adminPemoji" maxlength="4" placeholder="🛍️"></div>
@@ -612,6 +612,8 @@ function adminView(view,button){
   if(view==="products"){renderAdminProducts();}
   else if(view==="customers"){renderAdminCustomers();}
   else if(view==="sellers"){renderAdminSellerApplications();}
+  else if(view==="overview"){document.getElementById("adminAccess").classList.remove("hide");document.getElementById("adminExtra").classList.add("hide");renderAdmin();}
+  else if(typeof window.renderBUYJIAdminExtra==="function"){window.renderBUYJIAdminExtra(view);}
   else{renderAdmin();}
 }
 async function renderAdminSellerApplications(){
@@ -665,7 +667,7 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();svI
 if(svInstallButton){svInstallButton.addEventListener("click",async()=>{if(svInstallPrompt){svInstallPrompt.prompt();await svInstallPrompt.userChoice;svInstallPrompt=null;svInstallButton.hidden=true;}else{alert("Chrome menu (⋮) खोलें और Add to Home screen / Install app चुनें।");}});}
 window.addEventListener("appinstalled",()=>{if(svInstallButton)svInstallButton.hidden=true;});
 </script>
-<!-- SHOPVIRA FIREBASE CONNECTION -->
+<!-- BUYJI FIREBASE CONNECTION -->
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -791,9 +793,9 @@ window.auth.onAuthStateChanged(async (user)=>{
   if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
 </script>
-<script src="admin-extra.js?v=20261204-2"></script>
-<script src="customer-store.js"></script>
-<script src="seller-extra.js"></script>
+<script src="admin-extra.js?v=20261208-1"></script>
+<script src="customer-store.js?v=20261208-1"></script>
+<script src="seller-extra.js?v=20261208-1"></script>
 <nav class="sv-mobile-bottom">
  <button class="active" onclick="showTab('home');svSetBottom(this)"><span>⌂</span>Home</button>
  <button onclick="showTab('home');svSetBottom(this)"><span>▷</span>Explore</button>
