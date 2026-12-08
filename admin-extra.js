@@ -29,6 +29,12 @@
         const list=await rows("categories",(x,id)=>'<div class="orderline"><b class="grow">'+safe(x.name||"")+'</b><button class="smallbtn" onclick="buyjiDeleteDoc(\'categories\',\''+safe(id)+'\',\'categories\')">हटाएँ</button></div>',"अभी कोई अतिरिक्त Category नहीं है।");
         frame("Categories","नई product category जोड़ें",'<label>Category का नाम</label><input id="buyjiCategoryName" placeholder="जैसे साग"><button onclick="buyjiAddCategory()">Category जोड़ें</button>'+list);return;
       }
+      if(view==="visibility"){
+        const snap=await window.db.collection("settings").doc("publicVisibility").get(),v=snap.exists?snap.data():{},hiddenCats=Array.isArray(v.hiddenCategories)?v.hiddenCategories:[],hiddenFeatures=Array.isArray(v.hiddenFeatures)?v.hiddenFeatures:[];
+        const categoryOptions=(typeof cats!=="undefined"?cats:[]).filter(c=>c!=="सभी").map(c=>'<label class="setting-row"><span>'+safe(c)+'</span><input type="checkbox" '+(hiddenCats.includes(c)?"checked":"")+' onchange="buyjiSetVisibility(\'category\','+JSON.stringify(c)+',this.checked)"><b>'+(hiddenCats.includes(c)?"छिपी हुई":"दिख रही है")+'</b></label>').join("");
+        const featureOptions=(window.svVisibilityFeatures||[]).map(f=>'<label class="setting-row"><span>'+safe(f.label)+'</span><input type="checkbox" '+(hiddenFeatures.includes(f.id)?"checked":"")+' onchange="buyjiSetVisibility(\'feature\','+JSON.stringify(f.id)+',this.checked)"><b>'+(hiddenFeatures.includes(f.id)?"छिपा हुआ":"दिख रहा है")+'</b></label>').join("");
+        frame("Storefront visibility","ग्राहक की वेबसाइट पर Category और सुविधाएँ छिपाएँ या दोबारा दिखाएँ।",'<h4>Categories</h4><p class="muted">चेक करने पर Category और उसके Products ग्राहकों से छिप जाएंगे।</p>'+categoryOptions+'<h4 style="margin-top:22px">Homepage features</h4><p class="muted">चेक करने पर सुविधा Home Page से छिप जाएगी।</p>'+featureOptions+'<p class="admin-note">बदलाव सेव होते ही ग्राहक की वेबसाइट पर लागू होंगे।</p>');return;
+      }
       if(view==="coupons"){
         const list=await rows("coupons",(x,id)=>'<div class="orderline"><div class="grow"><b>'+safe(x.code||"")+'</b><div class="muted">'+safe(x.type||"")+' · '+Number(x.value||0)+' · '+safe(x.status||"active")+'</div></div><button class="smallbtn" onclick="buyjiDeleteDoc(\'coupons\',\''+safe(id)+'\',\'coupons\')">हटाएँ</button></div>',"अभी कोई Coupon नहीं है।");
         frame("Coupons & Offers","Coupon बनाएं; checkout में लागू करना अलग से configure करना होगा",'<label>Coupon code</label><input id="buyjiCouponCode" placeholder="WELCOME10"><label>Discount type</label><select id="buyjiCouponType"><option value="percent">Percentage</option><option value="flat">Flat ₹</option></select><label>Discount value</label><input id="buyjiCouponValue" type="number" min="1"><button onclick="buyjiAddCoupon()">Coupon जोड़ें</button>'+list);return;
@@ -56,6 +62,13 @@
       }
       frame("Marketplace tools","यह सेक्शन चुना गया",'<div class="empty">इस सेक्शन का डेटा उपलब्ध नहीं है।</div>');
     }catch(e){frame("लोडिंग में समस्या","Firebase data access",'<div class="empty">'+safe(e.message)+'</div>');}
+  };
+  window.buyjiSetVisibility=async function(kind,key,hidden){
+    if(!await adminOnly()){alert("केवल Admin यह बदलाव कर सकता है।");return;}
+    const ref=window.db.collection("settings").doc("publicVisibility"),snap=await ref.get(),data=snap.exists?snap.data():{},field=kind==="category"?"hiddenCategories":"hiddenFeatures",values=Array.isArray(data[field])?data[field]:[];
+    const next=hidden?[...new Set([...values,String(key)])]:values.filter(x=>x!==String(key));
+    await ref.set({[field]:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    window.renderBUYJIAdminExtra("visibility");
   };
   window.buyjiSaveShipping=async function(){
     if(!await adminOnly()){alert("केवल Admin यह बदलाव कर सकता है।");return;}
