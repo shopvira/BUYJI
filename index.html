@@ -291,7 +291,7 @@ function svInferredCategory(product){
  return "";
 }
 function svProductCategory(p){const v=p.cat??p.category??p.categoryName??p.category_name??p.categoryTitle??"";return String(typeof v==="object"?(v.name||v.title||v.label||""):v).trim()||svInferredCategory(p)||"अन्य";}
-function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||p.title||"Product"),cat=svProductCategory(p);if(!svIsCategoryVisible(cat))return false;const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=svProductCategory(p),name=String(p.name||p.title||"Product");return `<article class="product" onclick="svTrackRecentlyViewed(${JSON.stringify(p.seller||"BUYJI Seller")})"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"BUYJI Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="event.stopPropagation();svToggleWishlist(${p.id})">♡</button><button onclick="event.stopPropagation();addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
+function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||p.title||"Product"),cat=svProductCategory(p);if(p.hidden===true||!svIsCategoryVisible(cat))return false;const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=svProductCategory(p),name=String(p.name||p.title||"Product");return `<article class="product" onclick="svTrackRecentlyViewed(${JSON.stringify(p.seller||"BUYJI Seller")})"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"BUYJI Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="event.stopPropagation();svToggleWishlist(${p.id})">♡</button><button onclick="event.stopPropagation();addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
 function updateCount(){const count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("cartCount").textContent=count;const mobile=document.getElementById("svBottomCart");if(mobile)mobile.textContent=count;}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
@@ -701,14 +701,70 @@ function adminView(view,button){
 }
 async function renderAdminSellerApplications(){
   const box=document.getElementById("adminExtra");
-  box.innerHTML='<div class="empty">Seller applications लोड हो रहे हैं...</div>';
+  box.innerHTML='<div class="empty">Seller applications और accounts लोड हो रहे हैं...</div>';
   if(!await isBUYJIAdmin()){box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है।</div>';return;}
   try{
-    const snap=await window.db.collection("sellerApplications").get();
-    const apps=snap.docs.map(d=>({...d.data(),applicationId:d.id}));
-    box.innerHTML='<div class="admin-card-head"><div><h3>Seller applications</h3><p>दुकानदारों के आवेदन जाँचें और approve/reject करें</p></div><b>'+apps.filter(a=>a.status==="pending").length+' Pending</b></div>'+
-      (apps.map(a=>`<div class="orderline"><div class="grow"><b>${esc(a.shopName||"Shop")}</b><div class="muted">${esc(a.ownerName||"")} · ${esc(a.phone||"")}</div><div class="muted">${esc(a.email||"")} · ${esc(a.city||"")}</div><div class="muted">${esc(a.address||"")}</div><span class="pill">${esc(a.status||"pending")}</span></div><div style="display:flex;flex-direction:column;gap:6px"><button class="smallbtn" onclick="reviewSellerApplication('${a.applicationId}','approved')">Approve</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="reviewSellerApplication('${a.applicationId}','rejected')">Reject</button></div></div>`).join("")||'<div class="empty">अभी कोई Seller application नहीं है।</div>');
-  }catch(error){box.innerHTML='<div class="empty">Applications लोड नहीं हुईं: '+esc(error.message)+'</div>';}
+    const [appSnap,userSnap]=await Promise.all([
+      window.db.collection("sellerApplications").get(),
+      window.db.collection("users").get()
+    ]);
+    const apps=appSnap.docs.map(d=>({...d.data(),applicationId:d.id}));
+    const users=userSnap.docs.map(d=>({...d.data(),sellerUid:d.id})).filter(u=>["seller","suspended"].includes(u.role)||["suspended","removed"].includes(u.sellerStatus));
+    const byUid=new Map(users.map(u=>[u.sellerUid,u]));
+    const pending=apps.filter(a=>a.status==="pending");
+    const applicationHtml=apps.map(a=>{
+      const u=byUid.get(a.applicationId)||{};
+      const state=u.role==="seller"?"Active":u.role==="suspended"||u.sellerStatus==="suspended"?"Suspended":u.sellerStatus==="removed"?"Removed":(a.status||"pending");
+      const controls=u.role==="seller"
+        ? '<button class="smallbtn" onclick="setSellerAccess(\''+a.applicationId+'\',\'suspend\')">Suspend</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+a.applicationId+'\',\'remove\')">Remove</button>'
+        : (u.role==="suspended"||u.sellerStatus==="suspended")
+          ? '<button class="smallbtn" onclick="setSellerAccess(\''+a.applicationId+'\',\'reactivate\')">Reactivate</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+a.applicationId+'\',\'remove\')">Remove</button>'
+          : a.status==="pending"
+            ? '<button class="smallbtn" onclick="reviewSellerApplication(\''+a.applicationId+'\',\'approved\')">Approve</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="reviewSellerApplication(\''+a.applicationId+'\',\'rejected\')">Reject</button>'
+            : (u.sellerStatus==="removed" ? '<span class="muted">Seller access removed</span>' : '');
+      return '<div class="orderline"><div class="grow"><b>'+esc(a.shopName||u.shopName||"Shop")+'</b><div class="muted">'+esc(a.ownerName||u.name||"")+' · '+esc(a.phone||u.phone||"")+'</div><div class="muted">'+esc(a.email||u.email||"")+' · '+esc(a.city||"")+'</div><div class="muted">'+esc(a.address||"")+'</div><span class="pill">'+esc(state)+'</span></div><div style="display:flex;flex-direction:column;gap:6px">'+controls+'</div></div>';
+    }).join("");
+    const known=new Set(apps.map(a=>a.applicationId));
+    const extraUsers=users.filter(u=>!known.has(u.sellerUid)).map(u=>{
+      const state=u.role==="seller"?"Active":u.role==="suspended"?"Suspended":"Removed";
+      const controls=u.role==="seller"
+        ? '<button class="smallbtn" onclick="setSellerAccess(\''+u.sellerUid+'\',\'suspend\')">Suspend</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+u.sellerUid+'\',\'remove\')">Remove</button>'
+        : u.role==="suspended"
+          ? '<button class="smallbtn" onclick="setSellerAccess(\''+u.sellerUid+'\',\'reactivate\')">Reactivate</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="setSellerAccess(\''+u.sellerUid+'\',\'remove\')">Remove</button>'
+          : '<span class="muted">Seller access removed</span>';
+      return '<div class="orderline"><div class="grow"><b>'+esc(u.shopName||"Seller")+'</b><div class="muted">'+esc(u.name||"")+' · '+esc(u.email||"")+'</div><span class="pill">'+state+'</span></div><div style="display:flex;flex-direction:column;gap:6px">'+controls+'</div></div>';
+    }).join("");
+    box.innerHTML='<div class="admin-card-head"><div><h3>Seller applications & accounts</h3><p>Seller को suspend, reactivate या remove करें। पुराने Orders सुरक्षित रहेंगे।</p></div><b>'+pending.length+' Pending</b></div>'+(applicationHtml+extraUsers||'<div class="empty">अभी कोई Seller application या account नहीं है।</div>');
+  }catch(error){box.innerHTML='<div class="empty">Seller जानकारी लोड नहीं हुई: '+esc(error.message)+'</div>';}
+}
+async function setSellerAccess(uid,action){
+  if(!await isBUYJIAdmin()){alert("यह सुविधा केवल Admin के लिए है।");return;}
+  const labels={suspend:"इस Seller को Suspend",reactivate:"इस Seller को फिर से चालू",remove:"इस Seller का access हटाने"};
+  const confirmText=action==="remove"
+    ? "Seller access हटेगा और उसके सभी Products ग्राहकों से छिप जाएंगे। पुराने Orders सुरक्षित रहेंगे। Seller का Login बंद नहीं होगा; वह Customer की तरह Login कर सकेगा। क्या जारी रखें?"
+    : action==="suspend"
+      ? "Seller अस्थायी रूप से काम नहीं कर पाएगा और उसके Products ग्राहकों से छिप जाएंगे। पुराने Orders सुरक्षित रहेंगे। जारी रखें?"
+      : "Seller फिर से चालू होगा और उसके Products दोबारा दिखने लगेंगे। जारी रखें?";
+  if(!confirm(confirmText))return;
+  try{
+    const userRef=window.db.collection("users").doc(uid);
+    const userSnap=await userRef.get();
+    if(!userSnap.exists)throw new Error("Seller account नहीं मिला।");
+    const batch=window.db.batch();
+    const nextRole=action==="reactivate"?"seller":action==="remove"?"customer":"suspended";
+    const nextStatus=action==="reactivate"?"active":action==="remove"?"removed":"suspended";
+    batch.set(userRef,{role:nextRole,sellerStatus:nextStatus,sellerStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),sellerStatusUpdatedBy:window.auth.currentUser.uid},{merge:true});
+    const productSnap=await window.db.collection("products").where("sellerUid","==",uid).get();
+    productSnap.docs.forEach(doc=>batch.update(doc.ref,{hidden:action!=="reactivate"}));
+    const appRef=window.db.collection("sellerApplications").doc(uid);
+    const appSnap=await appRef.get();
+    if(appSnap.exists)batch.set(appRef,{status:action==="remove"?"removed":action==="suspend"?"suspended":"approved",sellerStatus:nextStatus,sellerStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    await batch.commit();
+    await renderAdminSellerApplications();
+    if(action==="remove")alert("Seller access हटा दिया गया। Products छिपा दिए गए और पुराने Orders सुरक्षित हैं।");
+    else if(action==="suspend")alert("Seller Suspend हो गया। Products छिपा दिए गए।");
+    else alert("Seller फिर से चालू हो गया। Products दोबारा दिखने लगेंगे।");
+  }catch(error){alert("Seller status अपडेट नहीं हुआ: "+error.message);}
 }
 async function reviewSellerApplication(uid,status){
   if(!await isBUYJIAdmin()){alert("केवल Admin आवेदन approve कर सकता है।");return;}
@@ -717,7 +773,7 @@ async function reviewSellerApplication(uid,status){
   if(!app.exists){alert("आवेदन नहीं मिला।");return;}
   try{
     if(status==="approved"){
-      await window.db.collection("users").doc(uid).set({role:"seller",shopName:app.data().shopName,sellerApprovedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      await window.db.collection("users").doc(uid).set({role:"seller",sellerStatus:"active",shopName:app.data().shopName,sellerApprovedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
     await appRef.update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:window.auth.currentUser.uid});
     await renderAdminSellerApplications();
