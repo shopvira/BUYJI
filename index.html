@@ -239,6 +239,19 @@ let cart=JSON.parse(localStorage.getItem("sv_cart")||"{}");
 let orders=JSON.parse(localStorage.getItem("sv_orders")||"[]");
 let activeCat="सभी";
 const cats=["सभी","किराना","फल और सब्जियाँ","साग","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"];
+const svDefaultCategories=[...cats];
+function svSyncCategorySelect(){
+ const select=document.getElementById("pcat");if(!select)return;
+ const current=select.value;
+ select.innerHTML=cats.filter(c=>c!=="सभी").map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+ if(current&&cats.includes(current))select.value=current;
+}
+function svMergeCloudCategories(snapshot){
+ const cloud=snapshot.docs.map(d=>String(d.data().name||"").trim()).filter(Boolean);
+ cats.splice(0,cats.length,...new Set([...svDefaultCategories,...cloud]));
+ if(activeCat!=="सभी"&&!cats.includes(activeCat))activeCat="सभी";
+ renderCats();renderProducts();svSyncCategorySelect();
+}
 window.svPublicVisibility={hiddenCategories:[],hiddenFeatures:[]};
 window.svVisibilityFeatures=[{id:"banners",label:"Homepage Banners"},{id:"hero",label:"Home Page Hero Banner"},{id:"search",label:"Search bar"},{id:"categoryBar",label:"Category bar"},{id:"mobileShortcuts",label:"Mobile category shortcuts"},{id:"wishlistShortcut",label:"Wishlist shortcut"},{id:"productHeading",label:"Product section heading"},{id:"productGrid",label:"Product listing"}];
 window.svIsCategoryVisible=c=>!window.svPublicVisibility.hiddenCategories.includes(String(c));
@@ -720,6 +733,7 @@ window.storage = firebase.storage();
 console.log("BUYJI Firebase Connected!");
 // Shared catalogue: live updates from Firestore appear on every customer's device.
 window.db.collection("settings").doc("publicVisibility").onSnapshot(snapshot=>{window.svPublicVisibility=snapshot.exists?{hiddenCategories:Array.isArray(snapshot.data().hiddenCategories)?snapshot.data().hiddenCategories:[],hiddenFeatures:Array.isArray(snapshot.data().hiddenFeatures)?snapshot.data().hiddenFeatures:[]}:{hiddenCategories:[],hiddenFeatures:[]};if(activeCat!=="सभी"&&!svIsCategoryVisible(activeCat))activeCat="सभी";renderCats();renderProducts();window.svApplyPublicVisibility?.();},error=>console.warn("Storefront visibility settings unavailable:",error.message));
+window.db.collection("categories").onSnapshot(snapshot=>{svMergeCloudCategories(snapshot);},error=>console.warn("Shared categories unavailable:",error.message));
 window.db.collection("products").onSnapshot(snapshot=>{
   if(snapshot.empty) return; // Keep demo catalogue until Admin performs the first cloud sync.
   products=snapshot.docs.map(doc=>{const data=doc.data();const cat=data.cat??data.category??data.categoryName??data.category_name??data.categoryTitle??"";return {...data,cat:typeof cat==="object"?(cat.name||cat.title||cat.label||""):cat,id:Number(doc.id)||data.id||doc.id};});
@@ -821,7 +835,7 @@ window.auth.onAuthStateChanged(async (user)=>{
   if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
 </script>
-<script src="admin-extra.js?v=20261208-2"></script>
+<script src="admin-extra.js?v=20261208-3"></script>
 <script src="customer-store.js?v=20261208-2"></script>
 <script src="seller-extra.js?v=20261208-1"></script>
 <nav class="sv-mobile-bottom">
