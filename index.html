@@ -241,10 +241,12 @@ let activeCat="सभी";
 const cats=["सभी","किराना","फल और सब्जियाँ","साग","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"];
 const svDefaultCategories=[...cats];
 function svSyncCategorySelect(){
- const select=document.getElementById("pcat");if(!select)return;
- const current=select.value;
- select.innerHTML=cats.filter(c=>c!=="सभी").map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
- if(current&&cats.includes(current))select.value=current;
+ ["pcat","adminPcat"].forEach(id=>{
+  const select=document.getElementById(id);if(!select)return;
+  const current=select.value;
+  select.innerHTML=cats.filter(c=>c!=="सभी").map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+  if(current&&cats.includes(current))select.value=current;
+ });
 }
 function svMergeCloudCategories(snapshot){
  const cloud=snapshot.docs.map(d=>String(d.data().name||"").trim()).filter(Boolean);
