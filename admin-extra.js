@@ -1,0 +1,88 @@
+/* BUYJI extended admin workspace. Firestore rules must restrict these collections to admins. */
+(function(){
+  const $=id=>document.getElementById(id);
+  const safe=s=>typeof window.esc==="function"?window.esc(s):String(s||"");
+  async function adminOnly(){
+    const u=window.auth?.currentUser;if(!u)return false;
+    const d=await window.db.collection("users").doc(u.uid).get();
+    return d.exists&&d.data().role==="admin";
+  }
+  function frame(title,subtitle,body){$("adminExtra").classList.remove("hide");$("adminAccess").classList.add("hide");$("adminExtra").innerHTML='<div class="admin-card"><div class="admin-card-head"><div><h3>'+safe(title)+'</h3><p>'+safe(subtitle||"BUYJI management")+'</p></div><button class="secondary" onclick="adminView(\'overview\')">Dashboard</button></div>'+body+'</div>';}
+  async function rows(collection, render, empty){
+    const snap=await window.db.collection(collection).get();
+    return snap.empty?'<div class="empty">'+empty+'</div>':snap.docs.map(d=>render(d.data(),d.id)).join("");
+  }
+  window.renderBUYJIAdminExtra=async function(view){
+    const box=$("adminExtra");box.classList.remove("hide");box.innerHTML='<div class="empty">डेटा लोड हो रहा है...</div>';
+    try{
+      if(!await adminOnly()){frame("Admin access","यह सुविधा केवल Admin के लिए है",'<div class="empty">कृपया Admin अकाउंट से Login करें।</div>');return;}
+      if(view==="orders"){
+        const snap=await window.db.collection("orders").get();
+        const list=snap.docs.map(d=>({...d.data(),firestoreId:d.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+        frame("सभी Orders","ग्राहकों के सभी ऑर्डर",list.map(o=>'<div class="orderline"><div class="grow"><b>'+safe(o.id||o.firestoreId)+' · '+safe(o.name||"Customer")+'</b><div class="muted">'+safe(o.phone||"")+' · '+safe(o.address||"")+'</div><div class="muted">'+(o.items||[]).map(i=>safe(i.name)+' × '+Number(i.qty||0)).join(", ")+'</div></div><div><b>'+window.money(o.total||0)+'</b><select onchange="updateStatus(\''+safe(o.firestoreId)+'\',this.value)">'+["नया ऑर्डर","स्वीकार किया","डिलीवरी में","पूरा हुआ","रद्द"].map(x=>'<option '+(o.status===x?"selected":"")+'>'+x+'</option>').join("")+'</select></div></div>').join("")||'<div class="empty">अभी कोई ऑर्डर नहीं है।</div>');return;
+      }
+      if(view==="shipping"){
+        const d=await window.db.collection("settings").doc("shipping").get(),x=d.exists?d.data():{};
+        frame("Delivery settings","डिलीवरी शुल्क और अनुमानित समय सेट करें",'<label>Delivery fee (₹)</label><input id="buyjiFee" type="number" min="0" value="'+Number(x.deliveryFee||0)+'"><label>Free delivery above (₹) — 0 = बंद</label><input id="buyjiFree" type="number" min="0" value="'+Number(x.freeAbove||0)+'"><label>Delivery estimate</label><input id="buyjiEta" value="'+safe(x.deliveryEstimate||"")+'" placeholder="जैसे 2–4 दिन"><button onclick="buyjiSaveShipping()">सेव करें</button>');return;
+      }
+      if(view==="categories"){
+        const list=await rows("categories",(x,id)=>'<div class="orderline"><b class="grow">'+safe(x.name||"")+'</b><button class="smallbtn" onclick="buyjiDeleteDoc(\'categories\',\''+safe(id)+'\',\'categories\')">हटाएँ</button></div>',"अभी कोई अतिरिक्त Category नहीं है।");
+        frame("Categories","नई product category जोड़ें",'<label>Category का नाम</label><input id="buyjiCategoryName" placeholder="जैसे साग"><button onclick="buyjiAddCategory()">Category जोड़ें</button>'+list);return;
+      }
+      if(view==="coupons"){
+        const list=await rows("coupons",(x,id)=>'<div class="orderline"><div class="grow"><b>'+safe(x.code||"")+'</b><div class="muted">'+safe(x.type||"")+' · '+Number(x.value||0)+' · '+safe(x.status||"active")+'</div></div><button class="smallbtn" onclick="buyjiDeleteDoc(\'coupons\',\''+safe(id)+'\',\'coupons\')">हटाएँ</button></div>',"अभी कोई Coupon नहीं है।");
+        frame("Coupons & Offers","Coupon बनाएं; checkout में लागू करना अलग से configure करना होगा",'<label>Coupon code</label><input id="buyjiCouponCode" placeholder="WELCOME10"><label>Discount type</label><select id="buyjiCouponType"><option value="percent">Percentage</option><option value="flat">Flat ₹</option></select><label>Discount value</label><input id="buyjiCouponValue" type="number" min="1"><button onclick="buyjiAddCoupon()">Coupon जोड़ें</button>'+list);return;
+      }
+      if(view==="banners"){
+        const list=await rows("banners",(x,id)=>'<div class="orderline"><div class="grow"><b>'+safe(x.title||"Banner")+'</b><div class="muted">'+safe(x.subtitle||"")+' · '+safe(x.imageUrl||"")+'</div></div><button class="smallbtn" onclick="buyjiDeleteDoc(\'banners\',\''+safe(id)+'\',\'banners\')">हटाएँ</button></div>',"अभी कोई Banner नहीं है।");
+        frame("Homepage banners","Banner records; storefront display integration आवश्यक है",'<label>Title</label><input id="buyjiBannerTitle"><label>Subtitle</label><input id="buyjiBannerSubtitle"><label>Image URL</label><input id="buyjiBannerImage" type="url"><button onclick="buyjiAddBanner()">Banner सेव करें</button>'+list);return;
+      }
+      if(view==="returns"||view==="reviews"){
+        const collection=view==="returns"?"returns":"reviews";
+        const list=await rows(collection,(x,id)=>'<div class="orderline"><div class="grow"><b>'+safe(x.orderId||x.productName||x.title||id)+'</b><div class="muted">'+safe(x.reason||x.comment||x.message||"")+'</div></div><span class="pill">'+safe(x.status||"प्राप्त")+'</span></div>',"अभी कोई रिकॉर्ड नहीं है।");
+        frame(view==="returns"?"Returns / Refunds":"Customer reviews","रिकॉर्ड सूची",list);return;
+      }
+      if(view==="payments"){
+        const snap=await window.db.collection("orders").get(),orders=snap.docs.map(d=>d.data()),total=orders.reduce((a,o)=>a+Number(o.total||0),0);
+        frame("Payments / Payouts","अभी केवल Cash on Delivery ऑर्डर रिकॉर्ड उपलब्ध हैं",'<div class="stats"><div class="stat"><span>Orders</span><b>'+orders.length+'</b></div><div class="stat"><span>Order value</span><b>'+window.money(total)+'</b></div><div class="stat"><span>Gateway</span><b>Not connected</b></div></div><p class="admin-note">ऑनलाइन भुगतान और Seller payouts चालू नहीं हैं। Payment gateway व server-side verification जोड़ना आवश्यक है।</p>');return;
+      }
+      if(view==="staff"){
+        frame("Admin & Staff","सुरक्षा",'<p>Admin अधिकार किसी ग्राहक को इस पेज से नहीं दिए जा सकते। यह बदलाव केवल सुरक्षित Firebase Admin SDK / trusted server से करें।</p>');return;
+      }
+      if(view==="reports"){
+        const [os,ps]=await Promise.all([window.db.collection("orders").get(),window.db.collection("products").get()]);
+        const orders=os.docs.map(d=>d.data()),revenue=orders.reduce((a,o)=>a+Number(o.total||0),0);
+        frame("Reports","Marketplace summary",'<div class="stats"><div class="stat"><span>Orders</span><b>'+orders.length+'</b></div><div class="stat"><span>Products</span><b>'+ps.size+'</b></div><div class="stat"><span>Revenue</span><b>'+window.money(revenue)+'</b></div></div>');return;
+      }
+      frame("Marketplace tools","यह सेक्शन चुना गया",'<div class="empty">इस सेक्शन का डेटा उपलब्ध नहीं है।</div>');
+    }catch(e){frame("लोडिंग में समस्या","Firebase data access",'<div class="empty">'+safe(e.message)+'</div>');}
+  };
+  window.buyjiSaveShipping=async function(){
+    if(!await adminOnly()){alert("केवल Admin यह बदलाव कर सकता है।");return;}
+    const deliveryFee=Math.max(0,Number($("buyjiFee").value)||0),freeAbove=Math.max(0,Number($("buyjiFree").value)||0),deliveryEstimate=$("buyjiEta").value.trim();
+    await window.db.collection("settings").doc("shipping").set({deliveryFee,freeAbove,deliveryEstimate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    window.svShippingConfig={deliveryFee,freeAbove,deliveryEstimate};window.svShippingLoaded=true;alert("Delivery settings सेव हो गईं।");
+  };
+  window.buyjiAddCategory=async function(){
+    if(!await adminOnly())return;const name=$("buyjiCategoryName").value.trim();if(!name)return alert("Category का नाम लिखें।");
+    await window.db.collection("categories").add({name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    if(typeof cats!=="undefined"&&!cats.includes(name)){cats.push(name);window.renderCats?.();}
+    await window.renderBUYJIAdminExtra("categories");
+  };
+  window.buyjiAddCoupon=async function(){
+    if(!await adminOnly())return;const code=$("buyjiCouponCode").value.trim().toUpperCase(),value=Number($("buyjiCouponValue").value),type=$("buyjiCouponType").value;
+    if(!code||!Number.isFinite(value)||value<=0)return alert("Coupon code और सही discount भरें।");
+    await window.db.collection("coupons").add({code,value,type,status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await window.renderBUYJIAdminExtra("coupons");
+  };
+  window.buyjiAddBanner=async function(){
+    if(!await adminOnly())return;const title=$("buyjiBannerTitle").value.trim(),subtitle=$("buyjiBannerSubtitle").value.trim(),imageUrl=$("buyjiBannerImage").value.trim();
+    if(!title)return alert("Banner title लिखें।");
+    await window.db.collection("banners").add({title,subtitle,imageUrl,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await window.renderBUYJIAdminExtra("banners");
+  };
+  window.buyjiDeleteDoc=async function(collection,id,view){
+    if(!await adminOnly()||!confirm("क्या आप यह रिकॉर्ड हटाना चाहते हैं?"))return;
+    await window.db.collection(collection).doc(id).delete();await window.renderBUYJIAdminExtra(view);
+  };
+})();
