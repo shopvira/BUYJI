@@ -84,6 +84,47 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 .customer-welcome{background:linear-gradient(115deg,#4b2caf,#7956e8);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.customer-welcome h2{margin:5px 0;font-size:23px}.customer-welcome .muted{color:#e6ddff}.customer-quick{display:flex;gap:8px;flex-wrap:wrap}.customer-quick button{background:#fff;color:#5030c1}.customer-setting{display:flex;align-items:center;justify-content:space-between;width:100%;background:#fff;color:#29243d;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:15px 4px}.customer-setting:last-child{border-bottom:0}.customer-setting span:last-child{color:#7b65c9;font-size:22px}.customer-subpanel{padding:12px 4px 16px;border-bottom:1px solid var(--line)}.customer-subpanel details{padding:10px 0;border-bottom:1px solid var(--line)}.customer-subpanel summary{font-weight:700;cursor:pointer}.customer-social{display:flex;gap:12px;flex-wrap:wrap}.customer-social a{display:flex;align-items:center;gap:7px;color:#33275e;text-decoration:none;font-weight:700;padding:8px 10px;background:#f7f5ff;border-radius:12px}.customer-social b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;color:#fff}.customer-social .yt{background:#e62117}.customer-social .fb{background:#1877f2}.customer-social .ig{background:#c13584}.customer-social .tg{background:#229ed9}.customer-social p{flex-basis:100%}.customer-logout-wrap{display:flex;justify-content:center;padding:18px 0 28px}.customer-logout-wrap button{min-width:150px;background:#fff0f0;color:#c62828;border:1px solid #ffd5d5}
  .admin-logout-btn{background:#fff1f0;color:#b42318;border:1px solid #f4c7c3;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer} .admin-logout-btn:hover{background:#ffe3e0} .admin-brand-logout{margin-left:auto;flex:0 0 auto;padding:7px 9px;background:#ffffff18;color:#fff;border-color:#ffffff55;font-size:16px}.admin-brand-logout:hover{background:#ffffff30}
  .admin-extra input[type="checkbox"]{width:18px;height:18px;flex:0 0 18px;accent-color:#6542d5;cursor:pointer}.admin-extra .setting-row{align-items:center}
+
+/* Responsive layout for all BUYJI app screens */
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ main{width:100%;max-width:100%;min-width:0}
+ main>section,main>.panel,main>.admin-shell{min-width:0;max-width:100%}
+ .panel{padding:13px;border-radius:13px}
+ .row{flex-wrap:wrap;min-width:0}
+ .between{align-items:flex-start}
+ .formgrid{grid-template-columns:minmax(0,1fr)!important}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sectionhead{align-items:flex-start;flex-wrap:wrap}
+ .sectionhead>*{min-width:0}
+ .cartline,.orderline{align-items:flex-start;flex-wrap:wrap;min-width:0}
+ .cartline .grow,.orderline .grow{min-width:0;overflow-wrap:anywhere}
+ input,select,textarea{max-width:100%;min-width:0;font-size:16px}
+ button,.btn{max-width:100%;overflow-wrap:anywhere}
+ table{max-width:100%;display:block;overflow-x:auto}
+ .admin-shell{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+ .admin-main{min-width:0;max-width:100%;padding:14px 10px}
+ .admin-content,.admin-extra{min-width:0;max-width:100%}
+ .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-lower-grid{grid-template-columns:minmax(0,1fr)}
+ .admin-topbar{flex-wrap:wrap}
+ .admin-top-actions{max-width:100%;flex-wrap:wrap}
+ .admin-card,.admin-metric{min-width:0;padding:12px}
+ .customer-welcome{align-items:flex-start}
+}
+@media(max-width:420px){
+ main{padding-left:9px;padding-right:9px}
+ .panel{padding:11px}
+ .grid{gap:8px}
+ .product .pic{height:112px}
+ .product .info{padding:8px}
+ .admin-metrics{gap:8px}
+ .admin-metric>b{font-size:18px}
+ .admin-link{flex-basis:100%}
+ .stats{gap:8px}
+}
+
 </style>
 </head>
 <body>
