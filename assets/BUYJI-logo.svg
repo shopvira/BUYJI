@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="150" viewBox="0 0 520 150" role="img" aria-labelledby="title desc">
+<title id="title">BUYJI</title><desc id="desc">BUYJI shopping marketplace logo</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8ddff"/></linearGradient></defs>
+<g transform="translate(8 8)">
+<path d="M35 30h92l-8 98H43z" fill="none" stroke="url(#g)" stroke-width="9" stroke-linejoin="round"/>
+<path d="M57 37c0-19 10-29 24-29s24 10 24 29" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+<path d="M59 62h45v45H59z" rx="8" fill="#fff" opacity=".15"/>
+<path d="M68 95V66h17c11 0 16 12 6 17 11 5 6 17-6 17H68zm12-18h4c5 0 5-6 0-6h-4zm0 12h5c5 0 5-7 0-7h-5z" fill="#fff"/>
+</g>
+<text x="158" y="101" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="900" letter-spacing="-4" fill="#fff">BUYJI</text>
+<path d="M160 119h250" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+</svg>
