@@ -184,6 +184,43 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
   .sv-mobile-bottom button{font-size:9px}
 }
 
+/* BUYJI forced phone layout for browsers using desktop-site mode */
+body.buyji-mobile{width:100%!important;max-width:100%!important;overflow-x:hidden!important;padding-bottom:78px!important;background:#f7f6fb!important;font-size:14px!important}
+body.buyji-mobile>header{display:none!important}
+body.buyji-mobile main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto!important;padding:0 12px 88px!important;overflow-x:clip!important}
+body.buyji-mobile .sv-mobile-store{display:block!important;margin:0 -12px!important}
+body.buyji-mobile .sv-mobile-top{display:block!important;padding:12px 12px 13px!important;margin:0!important;border-radius:0 0 18px 18px}
+body.buyji-mobile .sv-mobile-brand-row{display:flex!important;align-items:center!important;gap:5px!important;width:100%!important;min-width:0!important;overflow:hidden!important}
+body.buyji-mobile .sv-mobile-logo{display:block!important;flex:0 0 112px!important;width:112px!important;min-width:112px!important}
+body.buyji-mobile .sv-mobile-logo img{width:112px!important;height:40px!important;max-width:100%!important;object-fit:contain!important}
+body.buyji-mobile .sv-moving-brand{display:flex!important;flex:1 1 auto!important;width:calc(100% - 117px)!important;min-width:0!important;height:44px!important;overflow:hidden!important}
+body.buyji-mobile .sv-moving-track{display:flex!important;width:max-content!important;animation:buyjiBrandMove 10s linear infinite!important}
+body.buyji-mobile .sv-moving-item{display:flex!important;align-items:center!important;gap:6px!important;padding:0 13px!important;white-space:nowrap!important;color:#fff!important}
+body.buyji-mobile .sv-moving-item b{font-size:16px!important}
+body.buyji-mobile .sv-moving-item small{font-size:9px!important}
+body.buyji-mobile .sv-location{display:flex!important;width:100%!important;margin-top:10px!important}
+body.buyji-mobile .sv-shortcuts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.buyji-mobile .sv-mobile-search{display:flex!important}
+body.buyji-mobile .sv-mobile-category{display:flex!important;overflow-x:auto!important}
+body.buyji-mobile .hero,body.buyji-mobile #loginBar,body.buyji-mobile main>.nav,body.buyji-mobile #home>.searchrow,body.buyji-mobile #home>.chips{display:none!important}
+body.buyji-mobile #home>.sectionhead{margin-top:14px!important}
+body.buyji-mobile #customerBanners{display:flex!important;overflow-x:auto!important;grid-auto-flow:column!important;grid-auto-columns:88%!important}
+body.buyji-mobile .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+body.buyji-mobile .product .pic{height:125px!important}
+body.buyji-mobile .product .info{padding:9px!important}
+body.buyji-mobile .sv-mobile-bottom{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;position:fixed!important;z-index:100!important;left:8px!important;right:8px!important;bottom:6px!important;background:#fff!important;border:1px solid #e7e3f1!important;border-radius:18px!important;box-shadow:0 5px 24px #21105b25!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important}
+body.buyji-mobile .admin-shell{display:block!important;min-height:0!important;overflow:visible!important}
+body.buyji-mobile .admin-side{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;white-space:nowrap!important;gap:6px!important}
+body.buyji-mobile .admin-brand{display:flex!important;flex:0 0 auto!important}
+body.buyji-mobile .admin-nav-label,body.buyji-mobile .admin-side-bottom{display:none!important}
+body.buyji-mobile .admin-link{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;white-space:nowrap!important}
+body.buyji-mobile .admin-main{padding:10px 0 20px!important;min-width:0!important}
+body.buyji-mobile .admin-lower-grid{grid-template-columns:minmax(0,1fr)!important}
+body.buyji-mobile .formgrid{grid-template-columns:minmax(0,1fr)!important}
+body.buyji-mobile .orderline,body.buyji-mobile .cartline{flex-direction:column!important;align-items:stretch!important}
+body.buyji-mobile input,body.buyji-mobile select,body.buyji-mobile textarea{font-size:16px!important;min-height:43px!important}
+@media(max-width:380px){body.buyji-mobile .sv-mobile-logo{flex-basis:96px!important;width:96px!important;min-width:96px!important}body.buyji-mobile .sv-mobile-logo img{width:96px!important}body.buyji-mobile .sv-moving-item small{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -1083,5 +1120,9 @@ window.auth.onAuthStateChanged(async (user)=>{
 function svQuickSearch(q){const x=document.getElementById('search');if(x){x.value=q;activeCat="सभी";renderCats();renderProducts();}const m=document.getElementById('svMobileSearch');if(m)m.value=q;}
 function svSelectCategory(category){activeCat=category;document.getElementById('search').value='';const m=document.getElementById('svMobileSearch');if(m)m.value='';renderCats();renderProducts();}
 function svSetBottom(el){document.querySelectorAll('.sv-mobile-bottom button').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
+</script>
+
+<script>
+(function(){try{var ua=navigator.userAgent||"";if(/Android|iPhone|iPod|Mobile|Windows Phone/i.test(ua)){document.documentElement.classList.add("buyji-mobile");document.body&&document.body.classList.add("buyji-mobile");document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("buyji-mobile")},{once:true});}}catch(e){}})();
 </script>
 </body></html>
