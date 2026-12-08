@@ -206,11 +206,11 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
         <article class="admin-metric"><div class="metric-top"><span>Total revenue</span><span class="metric-icon purple">₹</span></div><b id="statRevenue">₹0</b><small>All recorded orders</small></article>
         <article class="admin-metric"><div class="metric-top"><span>Total orders</span><span class="metric-icon blue">▤</span></div><b id="statOrders">0</b><small>Orders received</small></article>
         <article class="admin-metric"><div class="metric-top"><span>Products</span><span class="metric-icon orange">◇</span></div><b id="statProducts">0</b><small>Available in catalogue</small></article>
-        <article class="admin-metric"><div class="metric-top"><span>Commission earned</span><span class="metric-icon green">↗</span></div><b id="statCommission">₹0</b><small>Marketplace commission · 5%</small></article>
+        <article class="admin-metric"><div class="metric-top"><span>Commission earned</span><span class="metric-icon green">↗</span></div><b id="statCommission">₹0</b><small>Marketplace commission · configured rate</small></article>
       </div>
       <div class="admin-lower-grid">
         <div class="admin-card admin-orders-card"><div class="admin-card-head"><div><h3>Recent orders</h3><p>Latest customer purchases</p></div><button class="secondary" onclick="adminView('orders')">View all →</button></div><div id="adminOrders"><div class="empty">Firebase से ऑर्डर लोड हो रहे हैं...</div></div></div>
-        <div class="admin-card"><div class="admin-card-head"><div><h3>Marketplace settings</h3><p>Current store configuration</p></div></div><div class="setting-row"><span>Seller commission</span><b>5%</b></div><div class="setting-row"><span>Payment mode</span><b>Cash on Delivery</b></div><div class="setting-row"><span>Delivery fee</span><b>Not configured</b></div><div class="setting-row"><span>Backend</span><b class="setting-status">Firebase</b></div><p class="admin-note">Payment gateway और delivery integrations को production से पहले configure करें।</p><button class="secondary" onclick="resetDemo()">Reset demo catalogue</button></div>
+        <div class="admin-card"><div class="admin-card-head"><div><h3>Marketplace settings</h3><p>Store configuration</p></div><button class="secondary" onclick="adminView('marketplace')">Edit settings</button></div><div class="setting-row"><span>Seller commission</span><b>Configurable</b></div><div class="setting-row"><span>Payment mode</span><b>Cash on Delivery</b></div><div class="setting-row"><span>Delivery fee</span><b>Shipping settings</b></div><div class="setting-row"><span>Backend</span><b class="setting-status">Firebase</b></div><p class="admin-note">Commission और delivery settings यहाँ से बदलें। Online payment gateway अभी उपलब्ध नहीं है।</p><button class="secondary" onclick="resetDemo()">Reset demo catalogue</button></div>
       </div>
     </div>
     <div id="adminExtra" class="admin-content hide"></div>
@@ -296,6 +296,12 @@ function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("स�
 function updateCount(){const count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("cartCount").textContent=count;const mobile=document.getElementById("svBottomCart");if(mobile)mobile.textContent=count;}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
 let svShippingConfig={deliveryFee:0,freeAbove:0,deliveryEstimate:""};
+let svMarketplaceConfig={commissionRate:5};
+async function svLoadMarketplaceConfig(){
+ const snap=await window.db.collection("settings").doc("marketplace").get();
+ svMarketplaceConfig={commissionRate:Math.min(100,Math.max(0,Number(snap.exists?snap.data().commissionRate:5)||0))};
+ return svMarketplaceConfig;
+}
 let svShippingLoaded=false;
 async function svLoadShippingConfig(){
  try{const snap=await window.db.collection("settings").doc("shipping").get();svShippingConfig=snap.exists?{deliveryFee:Math.max(0,Number(snap.data().deliveryFee)||0),freeAbove:Math.max(0,Number(snap.data().freeAbove)||0),deliveryEstimate:String(snap.data().deliveryEstimate||"")}:{deliveryFee:0,freeAbove:0,deliveryEstimate:""};svShippingLoaded=true;return svShippingConfig;}
@@ -352,6 +358,9 @@ async function placeOrder() {
   const deliveryCharge = shipping.freeAbove > 0 && subtotal >= shipping.freeAbove ? 0 : shipping.deliveryFee;
   const total = subtotal + deliveryCharge;
 
+  let marketplace;
+  try { marketplace = await svLoadMarketplaceConfig(); }
+  catch(error) { alert("Marketplace settings लोड नहीं हुईं। कृपया दोबारा कोशिश करें।"); return; }
   let order = {
     id: "SV" + Date.now().toString().slice(-7),
     uid: user.uid,
@@ -366,7 +375,7 @@ async function placeOrder() {
     deliveryCharge,
     deliveryEstimate: shipping.deliveryEstimate || "",
     total,
-    commission: Math.round(subtotal * 0.05 * 100) / 100,
+    commission: Math.round(subtotal * marketplace.commissionRate / 100 * 100) / 100,
     status: "नया ऑर्डर",
     date: new Date().toLocaleString("hi-IN")
   };
@@ -688,7 +697,7 @@ function filterAdminCustomers(){
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
   if(button) button.classList.add("selected");
-  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",visibility:"Storefront visibility",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",staff:"Admin & Staff",reports:"Reports"};
+  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",visibility:"Storefront visibility",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",marketplace:"Marketplace Settings",staff:"Admin & Staff",reports:"Reports"};
   document.getElementById("adminPageTitle").textContent=titles[view]||"BUYJI Management";
   const access=document.getElementById("adminAccess"),extra=document.getElementById("adminExtra");
   if(view==="overview"){access.classList.remove("hide");extra.classList.add("hide");renderAdmin();return;}
@@ -956,8 +965,8 @@ window.auth.onAuthStateChanged(async (user)=>{
   if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
 </script>
-<script src="admin-extra.js?v=20261208-3"></script>
-<script src="customer-store.js?v=20261208-2"></script>
+<script src="admin-extra.js?v=20261208-4"></script>
+<script src="customer-store.js?v=20261208-3"></script>
 <script src="seller-extra.js?v=20261208-1"></script>
 <nav class="sv-mobile-bottom">
  <button class="active" onclick="showTab('home');svSetBottom(this)"><span>⌂</span>Home</button>
