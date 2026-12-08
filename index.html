@@ -202,7 +202,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
   </div>
 </div>
 </section>
-<div class="footer">© <span id="year"></span> BUYJI • Demo Marketplace</div>
+<div class="footer">© <span id="year"></span> BUYJI • Everyday Marketplace</div>
 </main>
 <script>
 const starter=[
@@ -428,7 +428,10 @@ async function deleteSellerProduct(id){
   const user=window.auth&&window.auth.currentUser;
   if(!user||!confirm("क्या यह Product हटाना है?"))return;
   try{
-    await window.db.collection("products").doc(String(id)).delete();
+    const ref=window.db.collection("products").doc(String(id));
+    const productDoc=await ref.get();
+    if(!productDoc.exists||productDoc.data().sellerUid!==user.uid){alert("आप केवल अपनी दुकान के Product हटा सकते हैं।");return;}
+    await ref.delete();
     products=products.filter(p=>String(p.id)!==String(id));save();renderProducts();renderSeller();
   }catch(error){alert("Product हटाया नहीं गया: "+error.message);}
 }
@@ -644,6 +647,7 @@ async function reviewSellerApplication(uid,status){
   }catch(error){alert("Application update नहीं हुआ: "+error.message);}
 }
 async function updateStatus(id, status) {
+  if(!await isBUYJIAdmin()){alert("केवल Admin ऑर्डर का Status बदल सकता है।");return;}
   try {
     await window.db.collection("orders").doc(id).update({
       status: status
