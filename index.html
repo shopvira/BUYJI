@@ -221,6 +221,19 @@ body.buyji-mobile .orderline,body.buyji-mobile .cartline{flex-direction:column!i
 body.buyji-mobile input,body.buyji-mobile select,body.buyji-mobile textarea{font-size:16px!important;min-height:43px!important}
 @media(max-width:380px){body.buyji-mobile .sv-mobile-logo{flex-basis:96px!important;width:96px!important;min-width:96px!important}body.buyji-mobile .sv-mobile-logo img{width:96px!important}body.buyji-mobile .sv-moving-item small{display:none!important}}
 
+
+/* BUYJI category navigation refresh */
+body.buyji-mobile .sv-mobile-category{display:flex!important;align-items:center!important;gap:8px!important;padding:12px 12px 13px!important;margin:0!important;background:#fff!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;border-bottom:1px solid #eeeaf6!important}
+body.buyji-mobile .sv-mobile-category::-webkit-scrollbar{display:none!important}
+body.buyji-mobile .sv-mobile-category button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto!important;min-height:38px!important;padding:8px 13px!important;border:1px solid #e9e4f4!important;border-radius:22px!important;background:#f8f7fb!important;color:#51476a!important;font-size:12px!important;font-weight:650!important;line-height:1!important;box-shadow:none!important}
+body.buyji-mobile .sv-mobile-category button.active{background:#5b35d5!important;border-color:#5b35d5!important;color:#fff!important;box-shadow:0 3px 9px #5b35d533!important}
+body.buyji-mobile .sv-mobile-category .category-image{width:19px!important;height:19px!important}
+body.buyji-mobile .sv-mobile-category .sv-category-emoji{font-size:16px!important;line-height:1!important}
+body.buyji-mobile .sv-shortcuts{gap:8px!important;margin:12px 0 0!important}
+body.buyji-mobile .sv-shortcuts button{min-width:0!important;min-height:76px!important;border:1px solid #eeeaf6!important;border-radius:14px!important;background:#fff!important;box-shadow:0 2px 8px #25145b0b!important;color:#34265d!important;font-size:11px!important;font-weight:650!important;line-height:1.25!important;padding:9px 3px!important}
+body.buyji-mobile .sv-shortcuts button .category-image{width:29px!important;height:29px!important}
+body.buyji-mobile .sv-shortcuts button .sv-category-emoji{font-size:25px!important;line-height:1.1!important}
+
 </style>
 </head>
 <body>
@@ -414,7 +427,7 @@ if(t==="seller")renderSeller();
 if(t==="admin")renderAdmin();
 window.scrollTo({top:0,behavior:"smooth"});
 }
-function svCategoryVisual(category){if(category==="फल और सब्जियाँ")return '<img class="category-image" src="./assets/category-fruits.svg" alt="फल" loading="lazy">';if(category==="साग")return '<img class="category-image" src="./assets/category-spinach.svg" alt="पालक" loading="lazy">';return '';}
+function svCategoryVisual(category){if(category==="फल और सब्जियाँ")return '<img class="category-image" src="./assets/category-fruits.svg" alt="फल" loading="lazy">';if(category==="साग")return '<img class="category-image" src="./assets/category-spinach.svg" alt="पालक" loading="lazy">';const icons={"सभी":"🛍️","किराना":"🛒","घरेलू सामान":"🏠","पर्सनल केयर":"🧴","कपड़े और फैशन":"👕","किचन सामान":"🍳","इलेक्ट्रॉनिक्स":"📱","स्टेशनरी":"📚"};return icons[category]?`<span class="sv-category-emoji" aria-hidden="true">${icons[category]}</span>`:"<span class=\"sv-category-emoji\" aria-hidden=\"true\">🛍️</span>";}
 function renderCats(){
  document.getElementById("categories").innerHTML=cats.filter(c=>c==="सभी"||svIsCategoryVisible(c)).map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick='svSelectCategory(${JSON.stringify(c)})'>${svCategoryVisual(c)}${c}</button>`).join("");
  const mobileCats=document.getElementById("svMobileCategory");
