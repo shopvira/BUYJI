@@ -10,10 +10,10 @@
   "lang": "hi",
   "icons": [
     {
-      "src": "./assets/BUYJI-logo.svg",
-      "sizes": "any",
+      "src": "./assets/BUYJI-app-icon.svg",
+      "sizes": "512x512",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
