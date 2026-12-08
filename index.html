@@ -240,7 +240,7 @@ const cats=["सभी","किराना","फल और सब्जिय�
 function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
 function showTab(t){
-if(window.svUserRole==="admin" && ["home","account","auth"].includes(t)){t="admin";}
+if(window.svUserRole==="admin" && ["home","auth"].includes(t)){t="admin";}
 if(t==="auth" && window.auth?.currentUser && window.svUserRole!=="admin"){t="account";}
 ["home","cart","seller","admin","auth","wishlist","account"].forEach(x=>{
 let el=document.getElementById(x);
