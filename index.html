@@ -245,7 +245,7 @@ function svCategoryVisual(category){if(category==="फल और सब्जि
 function renderCats(){
  document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick='svSelectCategory(${JSON.stringify(c)})'>${svCategoryVisual(c)}${c}</button>`).join("");
  const mobileCats=document.getElementById("svMobileCategory");
- if(mobileCats)mobileCats.innerHTML=cats.map(c=>`<button class="${c===activeCat?'active':''}" onclick='svSelectCategory(${JSON.stringify(c)})'>${c}</button>`).join("");
+ if(mobileCats)mobileCats.innerHTML=cats.map(c=>`<button class="${c===activeCat?'active':''}" onclick='svSelectCategory(${JSON.stringify(c)})'>${svCategoryVisual(c)}${c}</button>`).join("");
  const shortcuts=document.getElementById("svMobileShortcuts");
  if(shortcuts)shortcuts.innerHTML=cats.filter(c=>c!=="सभी").slice(0,4).map((c,i)=>`<button onclick='svSelectCategory(${JSON.stringify(c)})'>${svCategoryVisual(c)||`<span>${["🛒","🥬","🏠","🧴"][i]||"🛍️"}</span>`}${c}</button>`).join("");
 }
