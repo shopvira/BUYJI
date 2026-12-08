@@ -451,7 +451,7 @@ async function renderSellerOrders(user){
   box.innerHTML='<div class="empty">आपके Orders लोड हो रहे हैं...</div>';
   try{
     const snap=await window.db.collection("orders").where("sellerUids","array-contains",user.uid).get();
-    const list=snap.docs.map(doc=>({...doc.data(),firestoreId:doc.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""));
+    const list=snap.docs.map(doc=>({...doc.data(),firestoreId:doc.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
     box.innerHTML=list.length?list.map(o=>{
       const mine=(o.items||[]).filter(item=>item.sellerUid===user.uid);
       const items=mine.map(item=>esc(item.name)+" × "+Number(item.qty||0)).join(", ");
