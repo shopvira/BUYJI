@@ -718,7 +718,7 @@ window.storage = firebase.storage();
 
 console.log("BUYJI Firebase Connected!");
 // Shared catalogue: live updates from Firestore appear on every customer's device.
-window.db.collection("settings").doc("publicVisibility").onSnapshot(snapshot=>{window.svPublicVisibility=snapshot.exists?{hiddenCategories:Array.isArray(snapshot.data().hiddenCategories)?snapshot.data().hiddenCategories:[],hiddenFeatures:Array.isArray(snapshot.data().hiddenFeatures)?snapshot.data().hiddenFeatures:[]}:{hiddenCategories:[],hiddenFeatures:[]};renderCats();renderProducts();window.svApplyPublicVisibility?.();},error=>console.warn("Storefront visibility settings unavailable:",error.message));
+window.db.collection("settings").doc("publicVisibility").onSnapshot(snapshot=>{window.svPublicVisibility=snapshot.exists?{hiddenCategories:Array.isArray(snapshot.data().hiddenCategories)?snapshot.data().hiddenCategories:[],hiddenFeatures:Array.isArray(snapshot.data().hiddenFeatures)?snapshot.data().hiddenFeatures:[]}:{hiddenCategories:[],hiddenFeatures:[]};if(activeCat!=="सभी"&&!svIsCategoryVisible(activeCat))activeCat="सभी";renderCats();renderProducts();window.svApplyPublicVisibility?.();},error=>console.warn("Storefront visibility settings unavailable:",error.message));
 window.db.collection("products").onSnapshot(snapshot=>{
   if(snapshot.empty) return; // Keep demo catalogue until Admin performs the first cloud sync.
   products=snapshot.docs.map(doc=>{const data=doc.data();const cat=data.cat??data.category??data.categoryName??data.category_name??data.categoryTitle??"";return {...data,cat:typeof cat==="object"?(cat.name||cat.title||cat.label||""):cat,id:Number(doc.id)||data.id||doc.id};});
