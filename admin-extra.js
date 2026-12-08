@@ -32,8 +32,8 @@
       if(view==="visibility"){
         const snap=await window.db.collection("settings").doc("publicVisibility").get(),v=snap.exists?snap.data():{},hiddenCats=Array.isArray(v.hiddenCategories)?v.hiddenCategories:[],hiddenFeatures=Array.isArray(v.hiddenFeatures)?v.hiddenFeatures:[];
         const categorySnap=await window.db.collection("categories").get(),productCats=(typeof products!=="undefined"?products.map(p=>window.svProductCategory?.(p)||p.cat||p.category||""):[]),allCategories=[...new Set([...(typeof cats!=="undefined"?cats:[]),...productCats,...categorySnap.docs.map(d=>d.data().name||"")])].filter(c=>c&&c!=="सभी");
-        const categoryOptions=allCategories.map(c=>'<label class="setting-row"><span>'+safe(c)+'</span><input type="checkbox" '+(hiddenCats.includes(c)?"checked":"")+' onchange="buyjiSetVisibility(\'category\','+JSON.stringify(c)+',this.checked)"><b>'+(hiddenCats.includes(c)?"छिपी हुई":"दिख रही है")+'</b></label>').join("");
-        const featureOptions=(window.svVisibilityFeatures||[]).map(f=>'<label class="setting-row"><span>'+safe(f.label)+'</span><input type="checkbox" '+(hiddenFeatures.includes(f.id)?"checked":"")+' onchange="buyjiSetVisibility(\'feature\','+JSON.stringify(f.id)+',this.checked)"><b>'+(hiddenFeatures.includes(f.id)?"छिपा हुआ":"दिख रहा है")+'</b></label>').join("");
+        const categoryOptions=allCategories.map(c=>'<label class="setting-row"><span>'+safe(c)+'</span><input type="checkbox" '+(hiddenCats.includes(c)?"checked":"")+' onchange="buyjiSetVisibility(\'category\','+JSON.stringify(c).replace(/"/g,"&quot;")+',this.checked)"><b>'+(hiddenCats.includes(c)?"छिपी हुई":"दिख रही है")+'</b></label>').join("");
+        const featureOptions=(window.svVisibilityFeatures||[]).map(f=>'<label class="setting-row"><span>'+safe(f.label)+'</span><input type="checkbox" '+(hiddenFeatures.includes(f.id)?"checked":"")+' onchange="buyjiSetVisibility(\'feature\','+JSON.stringify(f.id).replace(/"/g,"&quot;")+',this.checked)"><b>'+(hiddenFeatures.includes(f.id)?"छिपा हुआ":"दिख रहा है")+'</b></label>').join("");
         frame("Storefront visibility","ग्राहक की वेबसाइट पर Category और सुविधाएँ छिपाएँ या दोबारा दिखाएँ।",'<h4>Categories</h4><p class="muted">चेक करने पर Category और उसके Products ग्राहकों से छिप जाएंगे।</p>'+categoryOptions+'<h4 style="margin-top:22px">Homepage features</h4><p class="muted">चेक करने पर सुविधा Home Page से छिप जाएगी।</p>'+featureOptions+'<p class="admin-note">बदलाव सेव होते ही ग्राहक की वेबसाइट पर लागू होंगे।</p>');return;
       }
       if(view==="coupons"){
@@ -65,11 +65,21 @@
     }catch(e){frame("लोडिंग में समस्या","Firebase data access",'<div class="empty">'+safe(e.message)+'</div>');}
   };
   window.buyjiSetVisibility=async function(kind,key,hidden){
-    if(!await adminOnly()){alert("केवल Admin यह बदलाव कर सकता है।");return;}
-    const ref=window.db.collection("settings").doc("publicVisibility"),snap=await ref.get(),data=snap.exists?snap.data():{},field=kind==="category"?"hiddenCategories":"hiddenFeatures",values=Array.isArray(data[field])?data[field]:[];
-    const next=hidden?[...new Set([...values,String(key)])]:values.filter(x=>x!==String(key));
-    await ref.set({[field]:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    window.renderBUYJIAdminExtra("visibility");
+    try{
+      if(!["category","feature"].includes(kind))throw new Error("Invalid visibility setting");
+      if(!await adminOnly())throw new Error("केवल Admin यह बदलाव कर सकता है।");
+      const ref=window.db.collection("settings").doc("publicVisibility");
+      const snap=await ref.get(),data=snap.exists?snap.data():{};
+      const field=kind==="category"?"hiddenCategories":"hiddenFeatures";
+      const values=Array.isArray(data[field])?data[field]:[];
+      const next=hidden?[...new Set([...values,String(key)])]:values.filter(x=>x!==String(key));
+      await ref.set({[field]:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      await window.renderBUYJIAdminExtra("visibility");
+    }catch(e){
+      console.error("BUYJI visibility save failed:",e);
+      alert("बदलाव सेव नहीं हुआ: "+(e.message||"Firebase अनुमति/कनेक्शन जाँचें।"));
+      await window.renderBUYJIAdminExtra("visibility");
+    }
   };
   window.buyjiSaveShipping=async function(){
     if(!await adminOnly()){alert("केवल Admin यह बदलाव कर सकता है।");return;}
