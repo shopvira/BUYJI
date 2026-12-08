@@ -240,7 +240,8 @@ const cats=["सभी","किराना","फल और सब्जिय�
 function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
 function showTab(t){
-if(t==="auth" && window.auth?.currentUser){t="account";}
+if(window.svUserRole==="admin" && ["home","account","auth"].includes(t)){t="admin";}
+if(t==="auth" && window.auth?.currentUser && window.svUserRole!=="admin"){t="account";}
 ["home","cart","seller","admin","auth","wishlist","account"].forEach(x=>{
 let el=document.getElementById(x);
 if(el) el.classList.toggle("hide",x!==t);
@@ -768,7 +769,8 @@ function loginUser(){
     document.getElementById("authMessage").textContent="Login सफल हुआ!";
     const user=window.auth.currentUser;
     const profile=await window.db.collection("users").doc(user.uid).get();
-    if(profile.exists && profile.data().role==="admin"){
+    window.svUserRole=profile.exists?(profile.data().role||"customer"):"customer";
+    if(window.svUserRole==="admin"){
       showTab("admin");
       await renderAdmin();
     }else{
@@ -796,12 +798,14 @@ window.auth.onAuthStateChanged(async (user)=>{
       const doc=await window.db.collection("users").doc(user.uid).get();
       profile=doc.exists?doc.data():null;
       isAdmin=!!(profile&&profile.role==="admin");
+      window.svUserRole=isAdmin?"admin":(profile&&profile.role||"customer");
     }catch(error){console.warn("User role could not be checked:",error.message);}
     info.textContent="नमस्ते, "+(profile&&profile.name?profile.name:user.email);
     loginBtn?.classList.add("hide");
     accountLogin?.classList.add("hide");
     accountLogout?.classList.remove("hide");
   }else{
+    window.svUserRole="";
     info.textContent="";
     loginBtn?.classList.remove("hide");
     accountLogin?.classList.remove("hide");
