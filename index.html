@@ -711,9 +711,7 @@ async function renderAdmin() {
         </div>
         <div style="text-align:right;min-width:104px"><b>${money(o.total||0)}</b>
           <div class="pill">${esc(o.status||"नया ऑर्डर")}</div>
-          <select style="margin-top:7px;max-width:125px" onchange="updateStatus('${o.firestoreId}',this.value)">
-            ${["नया ऑर्डर","स्वीकार किया","डिलीवरी में","पूरा हुआ","रद्द"].map(status=>`<option value="${status}" ${o.status===status?"selected":""}>${status}</option>`).join("")}
-          </select>
+          <small class="muted">Status Seller और Delivery Boy के workflow से अपडेट होगा।</small>
         </div>
       </div>`).join("") : '<div class="empty">अभी कोई ऑर्डर नहीं आया है।</div>';
   } catch(error) {
