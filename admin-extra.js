@@ -19,7 +19,7 @@
       if(view==="orders"){
         const snap=await window.db.collection("orders").get();
         const list=snap.docs.map(d=>({...d.data(),firestoreId:d.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-        frame("सभी Orders","ग्राहकों के सभी ऑर्डर",list.map(o=>'<div class="orderline"><div class="grow"><b>'+safe(o.id||o.firestoreId)+' · '+safe(o.name||"Customer")+'</b><div class="muted">'+safe(o.phone||"")+' · '+safe(o.address||"")+'</div><div class="muted">'+(o.items||[]).map(i=>safe(i.name)+' × '+Number(i.qty||0)).join(", ")+'</div></div><div><b>'+window.money(o.total||0)+'</b><select onchange="updateStatus(\''+safe(o.firestoreId)+'\',this.value)">'+["नया ऑर्डर","स्वीकार किया","डिलीवरी में","पूरा हुआ","रद्द"].map(x=>'<option '+(o.status===x?"selected":"")+'>'+x+'</option>').join("")+'</select></div></div>').join("")||'<div class="empty">अभी कोई ऑर्डर नहीं है।</div>');return;
+        frame("सभी Orders","ग्राहकों के सभी ऑर्डर",list.map(o=>'<div class="orderline"><div class="grow"><b>'+safe(o.id||o.firestoreId)+' · '+safe(o.name||"Customer")+'</b><div class="muted">'+safe(o.phone||"")+' · '+safe(o.address||"")+'</div><div class="muted">'+(o.items||[]).map(i=>safe(i.name)+' × '+Number(i.qty||0)).join(", ")+'</div></div><div><b>'+window.money(o.total||0)+'</b><div class="pill">'+safe(o.status||"नया ऑर्डर")+'</div><small class="muted">Status Seller और Delivery Boy के workflow से अपडेट होगा।</small></div></div>').join("")||'<div class="empty">अभी कोई ऑर्डर नहीं है।</div>');return;
       }
       if(view==="marketplace"){
         const [m,s]=await Promise.all([window.db.collection("settings").doc("marketplace").get(),window.db.collection("settings").doc("shipping").get()]);
