@@ -610,17 +610,35 @@ async function renderSeller(){
 async function renderSellerOrders(user){
   const box=document.getElementById("sellerOrders");
   if(!box)return;
-  box.innerHTML='<div class="empty">आपके Orders लोड हो रहे हैं...</div>';
+  if(window.buyjiSellerOrdersUnsubscribe){window.buyjiSellerOrdersUnsubscribe();window.buyjiSellerOrdersUnsubscribe=null;}
+  box.innerHTML='<div class="empty">आपके Orders की Live जानकारी लोड हो रही है...</div>';
   try{
-    const snap=await window.db.collection("orders").where("sellerUids","array-contains",user.uid).get();
-    const list=snap.docs.map(doc=>({...doc.data(),firestoreId:doc.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-    box.innerHTML=list.length?list.map(o=>{
-      const mine=(o.items||[]).filter(item=>item.sellerUid===user.uid);
-      const items=mine.map(item=>esc(item.name)+" × "+Number(item.qty||0)).join(", ");
-      const canUpdate=(o.sellerUids||[]).length===1;
-      const statusOptions=["नया ऑर्डर","स्वीकार किया","तैयार है"];
-      return '<div class="orderline"><div class="grow"><b>'+esc(o.id||o.firestoreId)+' · '+esc(o.name||"Customer")+'</b><div class="muted">'+esc(o.date||"")+' · '+esc(o.phone||"")+'</div><div class="muted">'+items+'</div><div class="muted">'+esc(o.address||"")+'</div></div><div style="text-align:right;min-width:120px"><b>'+money(mine.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.qty||0),0))+'</b><div class="pill">'+esc(o.status||"नया ऑर्डर")+'</div>'+(canUpdate?'<select style="margin-top:7px;max-width:130px" onchange="updateSellerOrderStatus(\''+esc(o.firestoreId)+'\',this.value)">'+statusOptions.map(s=>'<option value="'+s+'" '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select>':'<small class="muted">Multi-seller order: Admin status update करेगा</small>')+'</div></div>';
-    }).join(""):'<div class="empty">अभी आपके नाम से कोई नया Order नहीं है।</div>';
+    const query=window.db.collection("orders").where("sellerUids","array-contains",user.uid);
+    let firstSnapshot=true;
+    const knownIds=new Set();
+    window.buyjiSellerOrdersUnsubscribe=query.onSnapshot(snapshot=>{
+      const list=snapshot.docs.map(doc=>({...doc.data(),firestoreId:doc.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+      const newOrders=list.filter(o=>!knownIds.has(o.firestoreId));
+      if(!firstSnapshot&&newOrders.length){
+        const notice=document.createElement("div");
+        notice.className="admin-note";
+        notice.style.cssText="background:#eaf8ef;color:#176b43;font-weight:800;padding:12px;border-radius:10px;margin-bottom:10px";
+        notice.textContent="🔔 नया BUYJI Order मिला है: "+newOrders.map(o=>o.id||o.firestoreId).join(", ");
+        box.prepend(notice);
+      }
+      list.forEach(o=>knownIds.add(o.firestoreId));
+      firstSnapshot=false;
+      box.innerHTML=(list.length?list.map(o=>{
+        const mine=(o.items||[]).filter(item=>item.sellerUid===user.uid);
+        const items=mine.map(item=>esc(item.name)+" × "+Number(item.qty||0)).join(", ");
+        const canUpdate=(o.sellerUids||[]).length===1;
+        const statusOptions=["नया ऑर्डर","स्वीकार किया","तैयार है"];
+        return '<div class="orderline"><div class="grow"><b>'+esc(o.id||o.firestoreId)+' · '+esc(o.name||"Customer")+'</b><div class="muted">'+esc(o.date||"")+' · '+esc(o.phone||"")+'</div><div class="muted">'+items+'</div><div class="muted">'+esc(o.address||"")+'</div></div><div style="text-align:right;min-width:120px"><b>'+money(mine.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.qty||0),0))+'</b><div class="pill">'+esc(o.status||"नया ऑर्डर")+'</div>'+(canUpdate?'<select style="margin-top:7px;max-width:130px" onchange="updateSellerOrderStatus(\''+esc(o.firestoreId)+'\',this.value)">'+statusOptions.map(s=>'<option value="'+s+'" '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select>':'<small class="muted">Multi-seller order: Admin status update करेगा</small>')+'</div></div>';
+      }).join(""):'<div class="empty">अभी आपके नाम से कोई नया Order नहीं है।</div>');
+    },error=>{
+      console.error("Seller live orders listener failed:",error);
+      box.innerHTML='<div class="empty">Live Orders लोड नहीं हुए: '+esc(error.message)+'</div>';
+    });
   }catch(error){
     console.error("Seller orders load failed:",error);
     box.innerHTML='<div class="empty">Orders लोड नहीं हुए: '+esc(error.message)+'</div>';
