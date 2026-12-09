@@ -29,8 +29,9 @@
           '<label>Delivery fee (₹)</label><input id="buyjiMarketFee" type="number" min="0" value="'+Number(y.deliveryFee||0)+'">'+
           '<label>Free delivery above (₹) — 0 = बंद</label><input id="buyjiMarketFree" type="number" min="0" value="'+Number(y.freeAbove||0)+'">'+
           '<label>Delivery estimate</label><input id="buyjiMarketEta" value="'+safe(y.deliveryEstimate||"")+'" placeholder="जैसे 2–4 दिन">'+
-          '<div class="setting-row"><span>Payment mode</span><b>Cash on Delivery only</b></div>'+
-          '<p class="admin-note">Online payment gateway अभी जुड़ा नहीं है।</p><button onclick="buyjiSaveMarketplace()">सभी Settings सेव करें</button>');
+          '<div class="setting-row"><span>Customer payment</span><b>Cash on Delivery only</b></div>'+
+          '<div class="setting-row"><span>Online Payment Gateway</span><b class="setting-status">OFF · अभी बंद</b></div>'+
+          '<p class="admin-note">Online payment अभी ग्राहकों के लिए बंद है। Gateway को चालू करने से पहले payment callback, server-side verification और refund flow की जाँच जरूरी है।</p><button onclick="buyjiSaveMarketplace()">सभी Settings सेव करें</button>');
         return;
       }
       if(view==="shipping"){
@@ -102,7 +103,7 @@
     if(!Number.isFinite(commissionRate)||commissionRate<0||commissionRate>100||!Number.isFinite(deliveryFee)||deliveryFee<0||!Number.isFinite(freeAbove)||freeAbove<0){
       alert("कृपया सही मान भरें। Commission 0 से 100 के बीच होना चाहिए।");return;
     }
-    await window.db.collection("settings").doc("marketplace").set({commissionRate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    await window.db.collection("settings").doc("marketplace").set({commissionRate,onlinePaymentEnabled:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     await window.db.collection("settings").doc("shipping").set({deliveryFee,freeAbove,deliveryEstimate,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     window.svMarketplaceConfig={commissionRate};
     window.svShippingConfig={deliveryFee,freeAbove,deliveryEstimate};
