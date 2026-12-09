@@ -363,7 +363,7 @@ body.buyji-mobile .sv-shortcuts button .sv-category-emoji{font-size:25px!importa
       </div>
       <div class="admin-lower-grid">
         <div class="admin-card admin-orders-card"><div class="admin-card-head"><div><h3>Recent orders</h3><p>Latest customer purchases</p></div><button class="secondary" onclick="adminView('orders')">View all →</button></div><div id="adminOrders"><div class="empty">Firebase से ऑर्डर लोड हो रहे हैं...</div></div></div>
-        <div class="admin-card"><div class="admin-card-head"><div><h3>Marketplace settings</h3><p>Store configuration</p></div><button class="secondary" onclick="adminView('marketplace')">Edit settings</button></div><div class="setting-row"><span>Seller commission</span><b>Configurable</b></div><div class="setting-row"><span>Payment mode</span><b>Cash on Delivery</b></div><div class="setting-row"><span>Delivery fee</span><b>Shipping settings</b></div><div class="setting-row"><span>Backend</span><b class="setting-status">Firebase</b></div><p class="admin-note">Commission और delivery settings यहाँ से बदलें। Online payment gateway अभी उपलब्ध नहीं है।</p><button class="secondary" onclick="resetDemo()">Reset demo catalogue</button></div>
+        <div class="admin-card"><div class="admin-card-head"><div><h3>Marketplace settings</h3><p>Store configuration</p></div><button class="secondary" onclick="adminView('marketplace')">Edit settings</button></div><div class="setting-row"><span>Seller commission</span><b>Configurable</b></div><div class="setting-row"><span>Payment mode</span><b>Cash on Delivery</b></div><div class="setting-row"><span>Delivery fee</span><b>Shipping settings</b></div><div class="setting-row"><span>Backend</span><b class="setting-status">Firebase</b></div><p class="admin-note">Commission और delivery settings यहाँ से बदलें। Online Payment Gateway अभी OFF है।</p><button class="secondary" onclick="resetDemo()">Reset demo catalogue</button></div>
       </div>
     </div>
     <div id="adminExtra" class="admin-content hide"></div>
@@ -1118,7 +1118,7 @@ window.auth.onAuthStateChanged(async (user)=>{
   if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
 </script>
-<script src="admin-extra.js?v=20261208-4"></script>
+<script src="admin-extra.js?v=20261209-1"></script>
 <script src="customer-store.js?v=20261208-3"></script>
 <script src="seller-extra.js?v=20261208-1"></script>
 <script src="delivery.js?v=20261209-2"></script>
