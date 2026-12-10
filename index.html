@@ -1048,6 +1048,9 @@ window.db.collection("products").onSnapshot(snapshot=>{
 },error=>console.warn("Shared product sync unavailable:",error.message));
   function setAuthMode(mode){
   const registering=mode==="register";
+  if(typeof svCustomerOtpConfirmation!=="undefined"){svCustomerOtpConfirmation=null;}
+  const otpStep=document.getElementById("customerOtpStep");if(otpStep)otpStep.classList.add("hide");
+  const otpCode=document.getElementById("customerOtpCode");if(otpCode)otpCode.value="";
   document.getElementById("authTitle").textContent=registering?"नया BUYJI अकाउंट बनाएँ":"BUYJI में Login करें";
   document.getElementById("authRegisterFields").classList.toggle("hide",!registering);
   document.getElementById("authSubmitBtn").textContent=registering?"Register करें":"Login करें";
@@ -1108,7 +1111,7 @@ window.db.collection("products").onSnapshot(snapshot=>{
    const d=svGetCustomerRegistration();
    const code=document.getElementById("customerOtpCode").value.trim();
    if(!svCustomerOtpConfirmation){svCustomerAuthMessage("पहले OTP भेजें।");return;}
-   if(!/^\\d{6}$/.test(code)){svCustomerAuthMessage("कृपया 6 अंकों का सही OTP दर्ज करें।");return;}
+   if(!/^\d{6}$/.test(code)){svCustomerAuthMessage("कृपया 6 अंकों का सही OTP दर्ज करें।");return;}
    const verifyBtn=document.getElementById("verifyCustomerOtpBtn");
    try{
      verifyBtn.disabled=true;
