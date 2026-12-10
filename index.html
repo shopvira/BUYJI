@@ -244,27 +244,44 @@ body.buyji-mobile .sv-mobile-bottom button.active .sv-bottom-icon{font-weight:80
 body.buyji-mobile .sv-mobile-bottom button small{position:absolute!important;top:0!important;right:calc(50% - 20px)!important;min-width:15px!important;height:15px!important;padding:1px 4px!important;border-radius:9px!important;background:#f04452!important;color:#fff!important;font-size:9px!important;font-weight:800!important;line-height:13px!important}
 @media(max-width:360px){body.buyji-mobile .sv-mobile-bottom button .sv-bottom-label{font-size:9px!important}}
 
-/* BUYJI compact mobile admin navigation */
+/* BUYJI mobile admin: compact single-row navigation; desktop remains unchanged */
 @media(max-width:620px){
- .admin-shell{overflow:visible}
- .admin-side{position:sticky;top:0;z-index:50;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;padding:9px 10px;border-radius:14px 14px 0 0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin}
- .admin-brand{flex:0 0 auto;width:100%;padding:0 4px 8px;min-height:34px}
- .admin-brand-logout{margin-left:auto}
+ .admin-shell{display:block;min-height:0;overflow:visible;border-radius:14px}
+ .admin-side{position:sticky;top:0;z-index:60;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:5px;padding:8px 9px;border-radius:14px 14px 0 0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ .admin-brand{flex:0 0 auto;width:auto;min-width:max-content;gap:7px;padding:0 9px 0 2px;margin-right:3px;border-right:1px solid rgba(255,255,255,.18)}
+ .admin-brand b{font-size:15px}.admin-brand small{font-size:8px;letter-spacing:1px}
+ .admin-mark{width:30px;height:30px;border-radius:9px;font-size:17px}
+ .admin-brand-logout{padding:5px 7px!important;margin-left:4px;font-size:12px}
  .admin-nav-label,.admin-side-bottom{display:none}
- .admin-link{flex:0 0 auto;min-width:max-content;width:auto;justify-content:center;gap:6px;padding:9px 11px;font-size:11px;white-space:nowrap;border:1px solid rgba(255,255,255,.12);border-radius:9px}
- .admin-link span{overflow-wrap:normal}
+ .admin-link{flex:0 0 auto;width:auto;min-width:max-content;justify-content:center;gap:6px;padding:9px 10px;font-size:11px;line-height:1.15;white-space:nowrap;border:1px solid rgba(255,255,255,.13);border-radius:9px}
  .admin-link i{margin-left:2px}
- .admin-main{padding:12px 10px}
- .admin-topbar{margin-bottom:12px}
- .admin-welcome{padding:13px 15px;margin-bottom:10px}
- .admin-welcome h3{font-size:16px;margin:5px 0}
- .admin-welcome p{font-size:10px}
- .admin-welcome-icon{font-size:30px}
- .admin-metrics{gap:8px;margin-bottom:10px}
- .admin-metric{padding:10px;border-radius:11px}
- .admin-metric>b{font-size:18px;margin:7px 0 3px}
- .metric-icon{width:26px;height:26px}
- .admin-card{padding:12px}
+ .admin-main{padding:12px 10px;min-width:0}
+ .admin-topbar{gap:8px;margin-bottom:12px;align-items:center}
+ .admin-topbar h2{font-size:18px}
+ .admin-top-actions{gap:6px}
+ .admin-live{font-size:9px}
+ .admin-top-actions button{padding:7px 8px;font-size:10px}
+ .admin-welcome{padding:14px;margin-bottom:10px;border-radius:12px}
+ .admin-welcome h3{font-size:17px;margin:6px 0}
+ .admin-welcome p{font-size:11px;line-height:1.45}
+ .admin-welcome-icon{font-size:28px;margin-right:2px}
+ .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+ .admin-metric{min-width:0;padding:10px;border-radius:11px}
+ .metric-top{gap:5px;font-size:10px}
+ .admin-metric>b{font-size:19px;margin:7px 0 3px;overflow-wrap:anywhere}
+ .admin-metric small{font-size:9px}
+ .metric-icon{width:26px;height:26px;flex:0 0 26px}
+ .admin-card{padding:11px;border-radius:11px;min-width:0}
+ .admin-lower-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+}
+@media(max-width:380px){
+ .admin-main{padding:10px 8px}
+ .admin-topbar h2{font-size:16px}
+ .admin-top-actions .admin-live{display:none}
+ .admin-welcome h3{font-size:15px}
+ .admin-metric{padding:9px}
+ .admin-metric>b{font-size:17px}
+ .admin-link{padding:8px 9px;font-size:10px}
 }
 </style>
 </head>
