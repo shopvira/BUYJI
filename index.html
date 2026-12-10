@@ -234,6 +234,15 @@ body.buyji-mobile .sv-shortcuts button{min-width:0!important;min-height:76px!imp
 body.buyji-mobile .sv-shortcuts button .category-image{width:29px!important;height:29px!important}
 body.buyji-mobile .sv-shortcuts button .sv-category-emoji{font-size:25px!important;line-height:1.1!important}
 
+/* BUYJI mobile bottom navigation polish */
+body.buyji-mobile .sv-mobile-bottom{grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;gap:2px!important;padding:7px 5px calc(7px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.97)!important;backdrop-filter:blur(14px)!important;border:1px solid #e9e4f4!important;border-radius:20px!important;box-shadow:0 8px 28px #24104b24!important}
+body.buyji-mobile .sv-mobile-bottom button{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:49px!important;padding:4px 2px!important;border:0!important;border-radius:13px!important;background:transparent!important;color:#817990!important;font-size:10px!important;font-weight:600!important;line-height:1.1!important;box-shadow:none!important}
+body.buyji-mobile .sv-mobile-bottom button .sv-bottom-icon{display:flex!important;align-items:center!important;justify-content:center!important;width:28px!important;height:25px!important;font-size:21px!important;line-height:1!important}
+body.buyji-mobile .sv-mobile-bottom button .sv-bottom-label{display:block!important;white-space:nowrap!important;font-size:10px!important}
+body.buyji-mobile .sv-mobile-bottom button.active{background:#f1edff!important;color:#5b35d5!important}
+body.buyji-mobile .sv-mobile-bottom button.active .sv-bottom-icon{font-weight:800!important}
+body.buyji-mobile .sv-mobile-bottom button small{position:absolute!important;top:0!important;right:calc(50% - 20px)!important;min-width:15px!important;height:15px!important;padding:1px 4px!important;border-radius:9px!important;background:#f04452!important;color:#fff!important;font-size:9px!important;font-weight:800!important;line-height:13px!important}
+@media(max-width:360px){body.buyji-mobile .sv-mobile-bottom button .sv-bottom-label{font-size:9px!important}}
 </style>
 </head>
 <body>
@@ -1271,17 +1280,25 @@ window.auth.onAuthStateChanged(async (user)=>{
 <script src="customer-store.js?v=20261208-3"></script>
 <script src="seller-extra.js?v=20261208-1"></script>
 <script src="delivery.js?v=20261209-2"></script>
-<nav class="sv-mobile-bottom">
- <button class="active" onclick="showTab('home');svSetBottom(this)"><span>⌂</span>Home</button>
- <button onclick="showTab('home');svSetBottom(this)"><span>▷</span>Explore</button>
- <button onclick="showTab('home');document.getElementById('categories').scrollIntoView({behavior:'smooth'});svSetBottom(this)"><span>▦</span>Categories</button>
- <button onclick="showTab('account');svSetBottom(this)"><span>♙</span>Account</button>
- <button onclick="showTab('cart');svSetBottom(this)"><span>🛒</span>Cart <small id="svBottomCart">0</small></button>
+<nav class="sv-mobile-bottom" aria-label="मुख्य नेविगेशन">
+ <button class="active" data-bottom="home" aria-label="Home" onclick="svBottomNavigate('home',this)"><span class="sv-bottom-icon">⌂</span><span class="sv-bottom-label">Home</span></button>
+ <button data-bottom="explore" aria-label="Explore" onclick="svBottomNavigate('explore',this)"><span class="sv-bottom-icon">⌕</span><span class="sv-bottom-label">Explore</span></button>
+ <button data-bottom="categories" aria-label="Categories" onclick="svBottomNavigate('categories',this)"><span class="sv-bottom-icon">▦</span><span class="sv-bottom-label">Categories</span></button>
+ <button data-bottom="account" aria-label="Account" onclick="svBottomNavigate('account',this)"><span class="sv-bottom-icon">♙</span><span class="sv-bottom-label">Account</span></button>
+ <button data-bottom="cart" aria-label="Cart" onclick="svBottomNavigate('cart',this)"><span class="sv-bottom-icon">🛒</span><span class="sv-bottom-label">Cart</span><small id="svBottomCart">0</small></button>
 </nav>
 <script>
 function svQuickSearch(q){const x=document.getElementById('search');if(x){x.value=q;activeCat="सभी";renderCats();renderProducts();}const m=document.getElementById('svMobileSearch');if(m)m.value=q;}
 function svSelectCategory(category){activeCat=category;document.getElementById('search').value='';const m=document.getElementById('svMobileSearch');if(m)m.value='';renderCats();renderProducts();}
-function svSetBottom(el){document.querySelectorAll('.sv-mobile-bottom button').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
+function svSetBottom(el){document.querySelectorAll('.sv-mobile-bottom button').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');}
+function svBottomNavigate(target,el){
+ svSetBottom(el);
+ if(target==='home'){showTab('home');window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(target==='explore'){showTab('home');const search=document.getElementById('svMobileSearch');window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>search?.focus({preventScroll:true}),220);return;}
+ if(target==='categories'){showTab('home');const bar=document.getElementById('svMobileCategory');(bar||document.getElementById('categories'))?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ if(target==='account'){showTab('account');return;}
+ if(target==='cart'){showTab('cart');return;}
+}
 </script>
 
 <script>
