@@ -2,6 +2,10 @@
 (function(){
   const $=id=>document.getElementById(id);
   const safe=s=>typeof window.esc==="function"?window.esc(s):String(s||"");
+  window.buyjiLogAdminActivity=async function(action,targetId,details){
+    try{const u=window.auth?.currentUser;if(!u)return;await window.db.collection("adminActivity").add({action:String(action||"Admin action").slice(0,120),targetId:String(targetId||"").slice(0,160),details:String(details||"").slice(0,500),adminUid:u.uid,adminEmail:u.email||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()});}
+    catch(e){console.warn("Admin activity log could not be saved:",e.message);}
+  };
   async function adminOnly(){
     const u=window.auth?.currentUser;if(!u)return false;
     const d=await window.db.collection("users").doc(u.uid).get();
@@ -16,6 +20,7 @@
     const box=$("adminExtra");box.classList.remove("hide");box.innerHTML='<div class="empty">डेटा लोड हो रहा है...</div>';
     try{
       if(!await adminOnly()){frame("Admin access","यह सुविधा केवल Admin के लिए है",'<div class="empty">कृपया Admin अकाउंट से Login करें।</div>');return;}
+      if(view==="delivery"){return window.svRenderAdminDelivery?.();}
       if(view==="orders"){
         if(window.buyjiAdminOrdersUnsubscribe){window.buyjiAdminOrdersUnsubscribe();window.buyjiAdminOrdersUnsubscribe=null;}
         frame("सभी Orders","Live monitoring · हर गतिविधि की तारीख और समय सहित",'<div id="buyjiAdminLiveOrders"><div class="empty">Live Orders लोड हो रहे हैं...</div></div>');
@@ -91,8 +96,18 @@
         frame(view==="returns"?"Returns / Refunds":"Customer reviews","रिकॉर्ड सूची",list);return;
       }
       if(view==="payments"){
-        const snap=await window.db.collection("orders").get(),orders=snap.docs.map(d=>d.data()),total=orders.reduce((a,o)=>a+Number(o.total||0),0);
-        frame("Payments / Payouts","अभी केवल Cash on Delivery ऑर्डर रिकॉर्ड उपलब्ध हैं",'<div class="stats"><div class="stat"><span>Orders</span><b>'+orders.length+'</b></div><div class="stat"><span>Order value</span><b>'+window.money(total)+'</b></div><div class="stat"><span>Gateway</span><b>Not connected</b></div></div><p class="admin-note">ऑनलाइन भुगतान और Seller payouts चालू नहीं हैं। Payment gateway व server-side verification जोड़ना आवश्यक है।</p>');return;
+        const [orderSnap,userSnap]=await Promise.all([window.db.collection("orders").get(),window.db.collection("users").get()]);
+        const orders=orderSnap.docs.map(d=>({...d.data(),firestoreId:d.id})),users=userSnap.docs.map(d=>({...d.data(),uid:d.id}));
+        const sellers=users.filter(u=>u.role==="seller"),total=orders.reduce((a,o)=>a+Number(o.total||0),0);
+        const completed=orders.filter(o=>["पूरा हुआ","delivered","completed"].includes(String(o.status||"").toLowerCase()));
+        const completedValue=completed.reduce((a,o)=>a+Number(o.total||0),0);
+        const sellerRows=sellers.map(s=>{const related=orders.filter(o=>(o.sellerUids||[]).includes(s.uid)),value=related.reduce((a,o)=>a+Number(o.total||0),0);return '<div class="orderline"><div class="grow"><b>'+safe(s.shopName||s.name||s.email||s.uid)+'</b><div class="muted">'+related.length+' linked orders · '+window.money(value)+' order value</div></div><span class="pill">'+safe(s.sellerStatus||"active")+'</span></div>';}).join("")||'<div class="empty">अभी कोई Seller account नहीं है।</div>';
+        frame("Payments / Seller Payout Overview","Order-based summary · वास्तविक payout status अभी दर्ज नहीं है",'<div class="stats"><div class="stat"><span>Total orders</span><b>'+orders.length+'</b></div><div class="stat"><span>Recorded order value</span><b>'+window.money(total)+'</b></div><div class="stat"><span>Completed order value</span><b>'+window.money(completedValue)+'</b></div></div><h4>Seller-wise order summary</h4>'+sellerRows+'<p class="admin-note">यह रिपोर्ट order value दिखाती है, इसे paid/unpaid payout न समझें। अभी Seller payout status, transfer reference और भुगतान की तारीख रिकॉर्ड करने की सुविधा नहीं है। Online payment gateway बंद है; COD collection और वास्तविक seller settlement अलग से reconcile करें।</p>');return;
+      }
+      if(view==="activity"){
+        const snap=await window.db.collection("adminActivity").orderBy("createdAt","desc").limit(100).get();
+        const items=snap.docs.map(d=>{const x=d.data(),v=x.createdAt,dt=v&&typeof v.toDate==="function"?v.toDate():v?new Date(v):null,when=dt&&!Number.isNaN(dt.getTime())?dt.toLocaleString("hi-IN",{dateStyle:"medium",timeStyle:"short"}):"समय उपलब्ध नहीं";return '<div class="orderline"><div class="grow"><b>'+safe(x.action||"Admin action")+'</b><div class="muted">'+safe(x.details||"")+'</div><div class="muted">Target: '+safe(x.targetId||"—")+' · '+safe(x.adminEmail||x.adminUid||"Admin")+'</div></div><small class="muted">'+safe(when)+'</small></div>';}).join("");
+        frame("Admin Activity Log","हाल में दर्ज Admin बदलाव · अधिकतम 100 रिकॉर्ड",items||'<div class="empty">अभी कोई activity record नहीं है। नए समर्थित Admin actions यहाँ दर्ज होंगे।</div>');return;
       }
       if(view==="staff"){
         frame("Admin & Staff","सुरक्षा",'<p>Admin अधिकार किसी ग्राहक को इस पेज से नहीं दिए जा सकते। यह बदलाव केवल सुरक्षित Firebase Admin SDK / trusted server से करें।</p>');return;
