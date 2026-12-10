@@ -407,7 +407,7 @@ body.buyji-mobile .sv-mobile-bottom button small{position:absolute!important;top
     <button class="admin-link" onclick="adminView('products',this)">◇ <span>Products</span></button>
     <button class="admin-link" onclick="adminView('customers',this)">♙ <span>Customers</span></button>
     <button class="admin-link" onclick="adminView('sellers',this)">♧ <span>Seller approvals</span></button><button class="admin-link" onclick="adminView('delivery',this)">🚚 <span>Delivery Team</span></button><button class="admin-link" onclick="adminView('activity',this)">◷ <span>Admin Activity Log</span></button>
-<button class="admin-link" onclick="adminView('categories',this)">▦ <span>Categories</span></button><button class="admin-link" onclick="adminView('coupons',this)">％ <span>Coupons & Offers</span></button><button class="admin-link" onclick="adminView('returns',this)">↩ <span>Returns / Refunds</span></button><button class="admin-link" onclick="adminView('payments',this)">₹ <span>Payments / Payouts</span></button><button class="admin-link" onclick="adminView('banners',this)">▣ <span>Homepage Banners</span></button><button class="admin-link" onclick="adminView('reviews',this)">☆ <span>Reviews</span></button><button class="admin-link" onclick="adminView('shipping',this)">🚚 <span>Shipping</span></button><button class="admin-link" onclick="adminView('staff',this)">♙ <span>Admin & Staff</span></button><button class="admin-link" onclick="adminView('reports',this)">▥ <span>Reports</span></button><button class="admin-link" onclick="adminView('visibility',this)">◉ <span>Storefront visibility</span></button><button class="admin-link" onclick="adminView('security',this)">🔐 <span>Security & Login</span></button>
+<button class="admin-link" onclick="adminView('categories',this)">▦ <span>Categories</span></button><button class="admin-link" onclick="adminView('coupons',this)">％ <span>Coupons & Offers</span></button><button class="admin-link" onclick="adminView('returns',this)">↩ <span>Returns / Refunds</span></button><button class="admin-link" onclick="adminView('payments',this)">₹ <span>Payments / Payouts</span></button><button class="admin-link" onclick="adminView('banners',this)">▣ <span>Homepage Banners</span></button><button class="admin-link" onclick="adminView('reviews',this)">☆ <span>Reviews</span></button><button class="admin-link" onclick="adminView('shipping',this)">🚚 <span>Shipping</span></button><button class="admin-link" onclick="adminView('staff',this)">♙ <span>Admin & Staff</span></button><button class="admin-link" onclick="adminView('reports',this)">▥ <span>Reports</span></button><button class="admin-link" onclick="adminView('visibility',this)">◉ <span>Storefront visibility</span></button><button class="admin-link" onclick="adminView('security',this)">🔐 <span>Security & Login</span></button><button class="admin-link" onclick="adminView('areas',this)">📍 <span>Delivery Areas</span></button>
     <div class="admin-side-bottom"><span class="admin-avatar">A</span><div><b>Administrator</b><small>BUYJI workspace</small></div></div>
   </aside>
   <div class="admin-main">
@@ -541,10 +541,17 @@ function renderCart(){
  let entries=Object.entries(cart).filter(([id,n])=>n>0&&products.some(p=>p.id==id)),box=document.getElementById("cartItems");
  box.innerHTML=entries.length?entries.map(([id,n])=>{let p=products.find(x=>x.id==id);return `<div class="cartline"><div style="font-size:28px">${p.emoji||"🛍️"}</div><div class="grow"><b>${esc(p.name)}</b><div class="muted">${money(p.price)} × ${n}</div></div><button class="secondary smallbtn" onclick="changeQty(${id},-1)">−</button><b>${n}</b><button class="secondary smallbtn" onclick="changeQty(${id},1)">+</button></div>`}).join(""):'<div class="empty">आपका कार्ट खाली है।</div>';
  const subtotal=cartTotal(),fee=svShippingLoaded?svCalculateDelivery(subtotal):0,finalTotal=subtotal+fee;
- document.getElementById("checkoutPanel").innerHTML=entries.length?`<div class="row between"><span>सामान का कुल मूल्य</span><b>${money(subtotal)}</b></div><div class="row between" style="margin-top:8px"><span>डिलीवरी चार्ज</span><b>${svShippingLoaded?money(fee):"लोड हो रहा है..."}</b></div>${svShippingLoaded&&fee===0&&svShippingConfig.freeAbove>0&&subtotal>=svShippingConfig.freeAbove?'<p class="muted">आपको Free Delivery मिली है।</p>':""}${svShippingLoaded&&svShippingConfig.deliveryEstimate?'<p class="muted">अनुमानित डिलीवरी: '+esc(svShippingConfig.deliveryEstimate)+'</p>':""}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="row between"><b>कुल भुगतान (COD)</b><b>${money(finalTotal)}</b></div><label>आपका नाम</label><input id="cname" placeholder="पूरा नाम"><label>मोबाइल नंबर</label><input id="cphone" type="tel" placeholder="10 अंकों का नंबर" maxlength="10"><label>पूरा डिलीवरी पता</label><textarea id="caddress" rows="3" placeholder="गाँव, मोहल्ला, पोस्ट, जिला, पिन कोड"></textarea><label>भुगतान का तरीका</label><select id="cpay"><option selected>Cash on Delivery</option></select><button style="width:100%;margin-top:14px" onclick="placeOrder()" ${svShippingLoaded?"":"disabled"}>ऑर्डर करें • ${money(finalTotal)}</button><p class="muted">COD ऑर्डर Firebase में सेव होगा। भुगतान सामान मिलने पर करें।</p>`:'<div class="muted">खरीदारी शुरू करने के लिए सामान कार्ट में डालें।</div>';
+ document.getElementById("checkoutPanel").innerHTML=entries.length?`<div class="row between"><span>सामान का कुल मूल्य</span><b>${money(subtotal)}</b></div><div class="row between" style="margin-top:8px"><span>डिलीवरी चार्ज</span><b>${svShippingLoaded?money(fee):"लोड हो रहा है..."}</b></div>${svShippingLoaded&&fee===0&&svShippingConfig.freeAbove>0&&subtotal>=svShippingConfig.freeAbove?'<p class="muted">आपको Free Delivery मिली है।</p>':""}${svShippingLoaded&&svShippingConfig.deliveryEstimate?'<p class="muted">अनुमानित डिलीवरी: '+esc(svShippingConfig.deliveryEstimate)+'</p>':""}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="row between"><b>कुल भुगतान (COD)</b><b>${money(finalTotal)}</b></div><label>आपका नाम</label><input id="cname" placeholder="पूरा नाम"><label>मोबाइल नंबर</label><input id="cphone" type="tel" placeholder="10 अंकों का नंबर" maxlength="10"><label>पूरा डिलीवरी पता</label><textarea id="caddress" rows="3" placeholder="गाँव, मोहल्ला, पोस्ट, जिला"></textarea><label>PIN Code</label><input id="cpincode" type="tel" inputmode="numeric" maxlength="6" placeholder="6 अंकों का PIN Code" oninput="svCheckDeliveryPincode(this.value)"><small id="svPincodeMessage" class="muted">PIN Code डालें; District और Delivery उपलब्धता जाँची जाएगी।</small><label>भुगतान का तरीका</label><select id="cpay"><option selected>Cash on Delivery</option></select><button style="width:100%;margin-top:14px" onclick="placeOrder()" ${svShippingLoaded?"":"disabled"}>ऑर्डर करें • ${money(finalTotal)}</button><p class="muted">COD ऑर्डर Firebase में सेव होगा। भुगतान सामान मिलने पर करें।</p>`:'<div class="muted">खरीदारी शुरू करने के लिए सामान कार्ट में डालें।</div>';
   window.svApplySelectedAddressToCheckout?.();
  if(entries.length&&!svShippingLoaded)svLoadShippingConfig().then(()=>renderCart()).catch(()=>{document.getElementById("checkoutPanel").innerHTML='<div class="empty">डिलीवरी चार्ज लोड नहीं हुआ। कृपया दोबारा कोशिश करें।</div>';});
 }
+window.svCheckDeliveryPincode=async function(value){
+ const pin=String(value||"").replace(/\D/g,"").slice(0,6),msg=document.getElementById("svPincodeMessage");
+ if(!msg)return;
+ if(pin.length!==6){msg.textContent="6 अंकों का PIN Code डालें।";msg.style.color="";return;}
+ msg.textContent="जाँच हो रही है...";
+ try{const snap=await window.db.collection("settings").doc("deliveryAreas").get(),areas=snap.exists&&Array.isArray(snap.data().areas)?snap.data().areas:[],area=areas.find(a=>String(a.pincode)===pin&&a.enabled===true);msg.textContent=area?"✓ "+String(area.district||"District")+" — BUYJI Delivery उपलब्ध है":"इस PIN Code में अभी Delivery उपलब्ध नहीं है।";msg.style.color=area?"#168653":"#b42318";}catch(e){msg.textContent="अभी PIN Code जाँच नहीं हो सकी।";msg.style.color="#b42318";}
+};
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save();updateCount();renderCart()}
 async function placeOrder() {
   const user = window.auth?.currentUser;
@@ -558,6 +565,7 @@ async function placeOrder() {
   let name = document.getElementById("cname").value.trim();
   let phone = document.getElementById("cphone").value.trim();
   let address = document.getElementById("caddress").value.trim();
+  const deliveryPincode=String(document.getElementById("cpincode")?.value||"").trim();
 
   // Enforce phone OTP only when the Admin has enabled it.
   try {
@@ -587,10 +595,18 @@ async function placeOrder() {
     return;
   }
 
-  if (!name || !/^[0-9]{10}$/.test(phone) || !address) {
-    alert("कृपया नाम, सही 10 अंकों का मोबाइल नंबर और पूरा पता भरें।");
+  if (!name || !/^[0-9]{10}$/.test(phone) || !address || !/^[0-9]{6}$/.test(deliveryPincode)) {
+    alert("कृपया नाम, सही 10 अंकों का मोबाइल नंबर, पूरा पता और 6 अंकों का PIN Code भरें।");
     return;
   }
+
+  let serviceArea;
+  try {
+    const areaDoc=await window.db.collection("settings").doc("deliveryAreas").get();
+    const areaList=areaDoc.exists&&Array.isArray(areaDoc.data().areas)?areaDoc.data().areas:[];
+    serviceArea=areaList.find(a=>String(a.pincode)===deliveryPincode&&a.enabled===true);
+    if(!serviceArea){alert("क्षमा करें! इस PIN Code में अभी BUYJI Delivery उपलब्ध नहीं है।");return;}
+  } catch(error) { console.error("Delivery area check failed:",error); alert("Delivery Area जाँच नहीं हो सकी। कृपया दोबारा कोशिश करें।"); return; }
 
   let items = Object.entries(cart).map(([id, qty]) => {
     let p = products.find(x => x.id == id);
@@ -626,6 +642,8 @@ async function placeOrder() {
     name,
     phone,
     address,
+    pincode:deliveryPincode,
+    district:String(serviceArea.district||""),
     payment: document.getElementById("cpay").value,
     items,
     sellerUids: [...new Set(items.map(item=>item.sellerUid).filter(Boolean))],
@@ -1006,7 +1024,7 @@ function filterAdminCustomers(){
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
   if(button) button.classList.add("selected");
-  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",visibility:"Storefront visibility",security:"Security & Login",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",marketplace:"Marketplace Settings",staff:"Admin & Staff",reports:"Reports",delivery:"Delivery Team",activity:"Admin Activity Log"};
+  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",visibility:"Storefront visibility",security:"Security & Login",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",marketplace:"Marketplace Settings",staff:"Admin & Staff",reports:"Reports",delivery:"Delivery Team",areas:"Delivery PIN & District",activity:"Admin Activity Log"};
   document.getElementById("adminPageTitle").textContent=titles[view]||"BUYJI Management";
   const access=document.getElementById("adminAccess"),extra=document.getElementById("adminExtra");
   if(view==="overview"){access.classList.remove("hide");extra.classList.add("hide");renderAdmin();return;}
@@ -1363,10 +1381,10 @@ window.auth.onAuthStateChanged(async (user)=>{
   if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
 </script>
-<script src="admin-extra.js?v=20261210-7"></script>
+<script src="admin-extra.js?v=20261210-8"></script>
 <script src="customer-store.js?v=20261210-5"></script>
 <script src="seller-extra.js?v=20261208-1"></script>
-<script src="delivery.js?v=20261210-6"></script>
+<script src="delivery.js?v=20261210-7"></script>
 <nav class="sv-mobile-bottom" aria-label="मुख्य नेविगेशन">
  <button class="active" data-bottom="home" aria-label="Home" onclick="svBottomNavigate('home',this)"><span class="sv-bottom-icon">⌂</span><span class="sv-bottom-label">Home</span></button>
  <button data-bottom="explore" aria-label="Explore" onclick="svBottomNavigate('explore',this)"><span class="sv-bottom-icon">⌕</span><span class="sv-bottom-label">Explore</span></button>
