@@ -354,7 +354,7 @@ body.buyji-mobile .sv-shortcuts button .sv-category-emoji{font-size:25px!importa
     <button class="admin-link" onclick="adminView('orders',this)">▤ <span>Orders</span><i id="adminOrderBadge">0</i></button>
     <button class="admin-link" onclick="adminView('products',this)">◇ <span>Products</span></button>
     <button class="admin-link" onclick="adminView('customers',this)">♙ <span>Customers</span></button>
-    <button class="admin-link" onclick="adminView('sellers',this)">♧ <span>Seller approvals</span></button>
+    <button class="admin-link" onclick="adminView('sellers',this)">♧ <span>Seller approvals</span></button><button class="admin-link" onclick="adminView('delivery',this)">🚚 <span>Delivery Team</span></button><button class="admin-link" onclick="adminView('activity',this)">◷ <span>Admin Activity Log</span></button>
 <button class="admin-link" onclick="adminView('categories',this)">▦ <span>Categories</span></button><button class="admin-link" onclick="adminView('coupons',this)">％ <span>Coupons & Offers</span></button><button class="admin-link" onclick="adminView('returns',this)">↩ <span>Returns / Refunds</span></button><button class="admin-link" onclick="adminView('payments',this)">₹ <span>Payments / Payouts</span></button><button class="admin-link" onclick="adminView('banners',this)">▣ <span>Homepage Banners</span></button><button class="admin-link" onclick="adminView('reviews',this)">☆ <span>Reviews</span></button><button class="admin-link" onclick="adminView('shipping',this)">🚚 <span>Shipping</span></button><button class="admin-link" onclick="adminView('staff',this)">♙ <span>Admin & Staff</span></button><button class="admin-link" onclick="adminView('reports',this)">▥ <span>Reports</span></button><button class="admin-link" onclick="adminView('visibility',this)">◉ <span>Storefront visibility</span></button>
     <div class="admin-side-bottom"><span class="admin-avatar">A</span><div><b>Administrator</b><small>BUYJI workspace</small></div></div>
   </aside>
@@ -367,10 +367,17 @@ body.buyji-mobile .sv-shortcuts button .sv-category-emoji{font-size:25px!importa
         <article class="admin-metric"><div class="metric-top"><span>Total orders</span><span class="metric-icon blue">▤</span></div><b id="statOrders">0</b><small>Orders received</small></article>
         <article class="admin-metric"><div class="metric-top"><span>Products</span><span class="metric-icon orange">◇</span></div><b id="statProducts">0</b><small>Available in catalogue</small></article>
         <article class="admin-metric"><div class="metric-top"><span>Commission earned</span><span class="metric-icon green">↗</span></div><b id="statCommission">₹0</b><small>Marketplace commission · configured rate</small></article>
+         <article class="admin-metric"><div class="metric-top"><span>Active customers</span><span class="metric-icon blue">♙</span></div><b id="statCustomers">—</b><small>Customer accounts</small></article>
+         <article class="admin-metric"><div class="metric-top"><span>Active sellers</span><span class="metric-icon purple">♧</span></div><b id="statSellers">—</b><small>Approved seller accounts</small></article>
+         <article class="admin-metric"><div class="metric-top"><span>Active delivery partners</span><span class="metric-icon green">🚚</span></div><b id="statDelivery">—</b><small>Non-suspended delivery accounts</small></article>
+         <article class="admin-metric"><div class="metric-top"><span>Pending orders</span><span class="metric-icon orange">◷</span></div><b id="statPending">—</b><small>Not yet completed or cancelled</small></article>
+         <article class="admin-metric"><div class="metric-top"><span>Delivery issues</span><span class="metric-icon orange">!</span></div><b id="statIssues">—</b><small>Failed or cancelled delivery</small></article>
       </div>
       <div class="admin-lower-grid">
         <div class="admin-card admin-orders-card"><div class="admin-card-head"><div><h3>Recent orders</h3><p>Latest customer purchases</p></div><button class="secondary" onclick="adminView('orders')">View all →</button></div><div id="adminOrders"><div class="empty">Firebase से ऑर्डर लोड हो रहे हैं...</div></div></div>
         <div class="admin-card"><div class="admin-card-head"><div><h3>Marketplace settings</h3><p>Store configuration</p></div><button class="secondary" onclick="adminView('marketplace')">Edit settings</button></div><div class="setting-row"><span>Seller commission</span><b>Configurable</b></div><div class="setting-row"><span>Payment mode</span><b>Cash on Delivery</b></div><div class="setting-row"><span>Delivery fee</span><b>Shipping settings</b></div><div class="setting-row"><span>Backend</span><b class="setting-status">Firebase</b></div><p class="admin-note">Commission और delivery settings यहाँ से बदलें। Online Payment Gateway अभी OFF है।</p><button class="secondary" onclick="resetDemo()">Reset demo catalogue</button></div>
+       </div>
+       <div class="admin-lower-grid" style="margin-top:14px"><div class="admin-card"><div class="admin-card-head"><div><h3>Operations & approvals</h3><p>टीम और लंबित काम पर नज़र रखें</p></div></div><div class="setting-row"><span>Delivery Partner applications</span><button class="secondary" onclick="adminView('delivery')">Manage →</button></div><div class="setting-row"><span>Seller applications</span><button class="secondary" onclick="adminView('sellers')">Review →</button></div><div class="setting-row"><span>Delivery issues</span><button class="secondary" onclick="adminView('delivery')">Inspect →</button></div></div><div class="admin-card"><div class="admin-card-head"><div><h3>Finance & audit</h3><p>Payments और Admin actions</p></div></div><div class="setting-row"><span>Seller payment overview</span><button class="secondary" onclick="adminView('payments')">Open →</button></div><div class="setting-row"><span>Admin Activity Log</span><button class="secondary" onclick="adminView('activity')">View →</button></div></div>
       </div>
     </div>
     <div id="adminExtra" class="admin-content hide"></div>
@@ -734,17 +741,30 @@ async function renderAdmin() {
       document.getElementById("statOrders").textContent = "—";
       document.getElementById("statCommission").textContent = "—";
       document.getElementById("statRevenue").textContent = "—";
+      ["statCustomers","statSellers","statDelivery","statPending","statIssues"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});
       return;
     }
     document.getElementById("adminAccess").classList.remove("hide");
     document.getElementById("adminExtra").classList.add("hide");
-    const snapshot = await window.db.collection("orders").get();
+    const [snapshot,usersSnapshot] = await Promise.all([window.db.collection("orders").get(),window.db.collection("users").get()]);
     orders = snapshot.docs.map(doc => ({...doc.data(), firestoreId:doc.id}));
+    const adminUsers=usersSnapshot.docs.map(doc=>({...doc.data(),uid:doc.id}));
+    const activeCustomers=adminUsers.filter(u=>u.role==="customer").length;
+    const activeSellers=adminUsers.filter(u=>u.role==="seller"&&u.sellerStatus!=="suspended"&&u.sellerStatus!=="removed").length;
+    const activeDelivery=adminUsers.filter(u=>u.role==="delivery"&&u.deliveryStatus!=="suspended").length;
+    const isDone=o=>["पूरा हुआ","delivered","completed","cancelled","canceled","रद्द","रद्द हुआ"].includes(String(o.status||"").toLowerCase());
+    const pendingOrders=orders.filter(o=>!isDone(o));
+    const deliveryIssues=orders.filter(o=>{const ds=String(o.deliveryStatus||"").toLowerCase(),st=String(o.status||"").toLowerCase();return ["failed","failed_delivery","cancelled","canceled","विफल","असफल"].includes(ds)||st.includes("cancel")||st.includes("रद्द")||st.includes("असफल")||st.includes("विफल");});
     const revenue = orders.reduce((sum,o)=>sum+Number(o.total||0),0);
     document.getElementById("statProducts").textContent = products.length;
     document.getElementById("statOrders").textContent = orders.length;
     document.getElementById("statCommission").textContent = money(orders.reduce((sum,o)=>sum+Number(o.commission||0),0));
     document.getElementById("statRevenue").textContent = money(revenue);
+    document.getElementById("statCustomers").textContent=activeCustomers;
+    document.getElementById("statSellers").textContent=activeSellers;
+    document.getElementById("statDelivery").textContent=activeDelivery;
+    document.getElementById("statPending").textContent=pendingOrders.length;
+    document.getElementById("statIssues").textContent=deliveryIssues.length;
     document.getElementById("adminOrderBadge").textContent = orders.length;
     box.innerHTML = orders.length ? orders.slice(0,8).map(o => `
       <div class="orderline">
@@ -891,7 +911,7 @@ function filterAdminCustomers(){
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
   if(button) button.classList.add("selected");
-  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",visibility:"Storefront visibility",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",marketplace:"Marketplace Settings",staff:"Admin & Staff",reports:"Reports"};
+  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",visibility:"Storefront visibility",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",marketplace:"Marketplace Settings",staff:"Admin & Staff",reports:"Reports",delivery:"Delivery Team",activity:"Admin Activity Log"};
   document.getElementById("adminPageTitle").textContent=titles[view]||"BUYJI Management";
   const access=document.getElementById("adminAccess"),extra=document.getElementById("adminExtra");
   if(view==="overview"){access.classList.remove("hide");extra.classList.add("hide");renderAdmin();return;}
@@ -965,6 +985,7 @@ async function setSellerAccess(uid,action){
     const appSnap=await appRef.get();
     if(appSnap.exists)batch.set(appRef,{status:action==="remove"?"removed":action==="suspend"?"suspended":"approved",sellerStatus:nextStatus,sellerStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     await batch.commit();
+    await window.buyjiLogAdminActivity?.("Seller access updated",uid,"Seller action: "+action);
     await renderAdminSellerApplications();
     if(action==="remove")alert("Seller access हटा दिया गया। Products छिपा दिए गए और पुराने Orders सुरक्षित हैं।");
     else if(action==="suspend")alert("Seller Suspend हो गया। Products छिपा दिए गए।");
@@ -1000,6 +1021,7 @@ async function reviewSellerApplication(uid,status){
       await window.db.collection("users").doc(uid).set({role:"seller",sellerStatus:"active",shopName:app.data().shopName,sellerApprovedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
     await appRef.update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:window.auth.currentUser.uid});
+    await window.buyjiLogAdminActivity?.("Seller application "+status,uid,"Seller application reviewed");
     await renderAdminSellerApplications();
     alert(status==="approved"?"Seller account approve हो गया।":"Seller application reject कर दिया गया।");
   }catch(error){alert("Application update नहीं हुआ: "+error.message);}
@@ -1010,6 +1032,7 @@ async function updateStatus(id, status) {
     await window.db.collection("orders").doc(id).update({
       status: status
     });
+    await window.buyjiLogAdminActivity?.("Order status updated",id,"New status: "+status);
 
     alert("ऑर्डर का Status अपडेट हो गया!");
     await renderAdmin();
