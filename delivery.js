@@ -59,7 +59,8 @@
       const o=snap.data();if(o.deliveryUid!==u.uid)throw new Error("यह ऑर्डर आपको असाइन नहीं है।");
       const current=o.deliveryStatus||"assigned";
       if(!((current==="assigned"&&next==="picked_up")||(current==="picked_up"&&next==="delivered")))throw new Error("डिलीवरी का क्रम सही नहीं है।");
-      const update={deliveryStatus:next,status:next==="picked_up"?"डिलीवरी में":"पूरा हुआ"};
+      const eventStatus=next==="picked_up"?"सामान उठा लिया":"डिलीवरी पूरी हुई";
+      const update={deliveryStatus:next,status:next==="picked_up"?"डिलीवरी में":"पूरा हुआ",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:firebase.firestore.FieldValue.arrayUnion({status:eventStatus,byRole:"delivery",byUid:u.uid,at:new Date().toISOString()})};
       if(next==="picked_up")update.pickedUpAt=firebase.firestore.FieldValue.serverTimestamp();
       if(next==="delivered")update.deliveredAt=firebase.firestore.FieldValue.serverTimestamp();
       await ref.update(update);
@@ -110,7 +111,7 @@
       if(!orderSnap.exists||!driverSnap.exists||driverSnap.data().role!=="delivery"||driverSnap.data().deliveryStatus==="suspended")throw new Error("ऑर्डर या Active Delivery Boy नहीं मिला।");
       const o=orderSnap.data();if(o.status!=="तैयार है"||(o.sellerUids||[]).length!==1||o.deliveryUid)throw new Error("यह ऑर्डर अभी असाइन करने योग्य नहीं है।");
       const d=driverSnap.data();
-      await window.db.collection("orders").doc(orderId).update({deliveryUid:driverUid,deliveryName:d.name||"",deliveryPhone:d.phone||"",deliveryStatus:"assigned",assignedAt:firebase.firestore.FieldValue.serverTimestamp(),status:"डिलीवरी असाइन हुई"});
+      await window.db.collection("orders").doc(orderId).update({deliveryUid:driverUid,deliveryName:d.name||"",deliveryPhone:d.phone||"",deliveryStatus:"assigned",assignedAt:firebase.firestore.FieldValue.serverTimestamp(),status:"डिलीवरी असाइन हुई",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:firebase.firestore.FieldValue.arrayUnion({status:"Delivery Boy assign हुआ",byRole:"admin",byUid:window.auth.currentUser.uid,byName:window.auth.currentUser.displayName||"Admin",at:new Date().toISOString()})});
       await window.svRenderAdminDelivery();
     }catch(e){alert("Delivery assign नहीं हुई: "+e.message);}
   };
