@@ -125,7 +125,6 @@
   const oldShow=window.showTab;
   if(typeof oldShow==="function")window.showTab=function(tab){
     let target=tab;
-    if(tab==="account"&&window.svUserRole==="delivery")target="delivery";
     oldShow(target);
     const panel=$("delivery");if(panel)panel.classList.toggle("hide",target!=="delivery");
     if(target==="delivery")window.svRenderDeliveryArea();
