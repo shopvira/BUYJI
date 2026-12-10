@@ -1,4 +1,4 @@
-const CACHE_NAME = "buyji-shell-v17";
+const CACHE_NAME = "buyji-shell-v18";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./delivery.js?v=20261210-6", "./customer-store.js?v=20261210-5", "./admin-extra.js?v=20261210-7", "./assets/BUYJI-app-icon-192.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
