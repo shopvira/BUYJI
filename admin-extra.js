@@ -18,30 +18,35 @@
       if(!await adminOnly()){frame("Admin access","यह सुविधा केवल Admin के लिए है",'<div class="empty">कृपया Admin अकाउंट से Login करें।</div>');return;}
       if(view==="orders"){
         if(window.buyjiAdminOrdersUnsubscribe){window.buyjiAdminOrdersUnsubscribe();window.buyjiAdminOrdersUnsubscribe=null;}
-        frame("सभी Orders","Live monitoring · हर नए Order और Status का अपडेट",'<div id="buyjiAdminLiveOrders"><div class="empty">Live Orders लोड हो रहे हैं...</div></div>');
-        let firstSnapshot=true;
-        const knownIds=new Set();
+        frame("सभी Orders","Live monitoring · हर गतिविधि की तारीख और समय सहित",'<div id="buyjiAdminLiveOrders"><div class="empty">Live Orders लोड हो रहे हैं...</div></div>');
+        const fmtTime=value=>{
+          if(!value)return "समय उपलब्ध नहीं";
+          let date=value&&typeof value.toDate==="function"?value.toDate():new Date(value);
+          return Number.isNaN(date.getTime())?"समय उपलब्ध नहीं":date.toLocaleString("hi-IN",{dateStyle:"medium",timeStyle:"short",hour12:true});
+        };
+        let firstSnapshot=true;const knownIds=new Set();
         window.buyjiAdminOrdersUnsubscribe=window.db.collection("orders").onSnapshot(async snap=>{
           const list=snap.docs.map(d=>({...d.data(),firestoreId:d.id})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
           const newOrders=list.filter(o=>!knownIds.has(o.firestoreId));
           const sellerUids=[...new Set(list.flatMap(o=>o.sellerUids||[]))];
           const sellerDocs=await Promise.all(sellerUids.map(uid=>window.db.collection("users").doc(uid).get().catch(()=>null)));
-          const sellerNames={};
-          sellerDocs.forEach((d,n)=>{if(d&&d.exists){const p=d.data();sellerNames[sellerUids[n]]=p.shopName||p.name||p.email||sellerUids[n];}});
-          const target=document.getElementById("buyjiAdminLiveOrders");
-          if(!target)return;
+          const sellerNames={};sellerDocs.forEach((d,n)=>{if(d&&d.exists){const p=d.data();sellerNames[sellerUids[n]]=p.shopName||p.name||p.email||sellerUids[n];}});
+          const target=document.getElementById("buyjiAdminLiveOrders");if(!target)return;
           const notice=!firstSnapshot&&newOrders.length?'<div class="admin-note" style="background:#eaf8ef;color:#176b43;font-weight:800">🔔 नया Order प्राप्त हुआ: '+newOrders.map(o=>safe(o.id||o.firestoreId)).join(", ")+'</div>':"";
           list.forEach(o=>knownIds.add(o.firestoreId));firstSnapshot=false;
           target.innerHTML=notice+(list.map(o=>{
             const sellers=(o.sellerUids||[]).map(uid=>sellerNames[uid]||uid).join(", ")||"Seller निर्धारित नहीं";
             const items=(o.items||[]).map(i=>safe(i.name)+' × '+Number(i.qty||0)).join(", ");
+            const history=(Array.isArray(o.statusHistory)?o.statusHistory:[]);
+            if(!history.length&&o.createdAt)history.push({status:"Order बनाया गया",byRole:"customer",at:o.createdAt});
+            if(o.assignedAt&&!history.some(e=>e.status==="Delivery Boy assign हुआ"))history.push({status:"Delivery Boy assign हुआ",byRole:"admin",at:o.assignedAt});
+            if(o.pickedUpAt&&!history.some(e=>e.status==="सामान उठा लिया"))history.push({status:"सामान उठा लिया",byRole:"delivery",at:o.pickedUpAt});
+            if(o.deliveredAt&&!history.some(e=>e.status==="डिलीवरी पूरी हुई"))history.push({status:"डिलीवरी पूरी हुई",byRole:"delivery",at:o.deliveredAt});
+            const timeline=history.slice().sort((a,b)=>new Date(a.at&&a.at.toDate?a.at.toDate():a.at||0)-new Date(b.at&&b.at.toDate?b.at.toDate():b.at||0)).map(e=>'<div class="muted" style="padding:3px 0">• <b>'+safe(e.status||"अपडेट")+'</b> — '+safe(({customer:"Customer",seller:"Seller",admin:"Admin",delivery:"Delivery Boy"}[e.byRole]||e.byRole||"System"))+' · '+safe(fmtTime(e.at))+'</div>').join("");
             const delivery=o.deliveryName?'<div class="muted">Delivery: '+safe(o.deliveryName)+'</div>':'';
-            return '<div class="orderline"><div class="grow"><b>'+safe(o.id||o.firestoreId)+' · '+safe(o.name||"Customer")+'</b><div class="muted">Seller: <b>'+safe(sellers)+'</b></div><div class="muted">'+safe(o.phone||"")+' · '+safe(o.address||"")+'</div><div class="muted">'+items+'</div>'+delivery+'</div><div><b>'+window.money(o.total||0)+'</b><div class="pill">'+safe(o.status||"नया ऑर्डर")+'</div><small class="muted">Delivery status: '+safe(o.deliveryStatus||"अभी assign नहीं")+'</small></div></div>';
+            return '<div class="orderline" style="align-items:flex-start"><div class="grow"><b>'+safe(o.id||o.firestoreId)+' · '+safe(o.name||"Customer")+'</b><div class="muted">Seller: <b>'+safe(sellers)+'</b></div><div class="muted">'+safe(o.phone||"")+' · '+safe(o.address||"")+'</div><div class="muted">'+items+'</div>'+delivery+'<div style="margin-top:9px;padding:8px;background:rgba(120,120,120,.07);border-radius:8px"><b>Order Activity Timeline</b><div class="muted">Order time: '+safe(fmtTime(o.createdAt||o.date))+'</div>'+(timeline||'<div class="muted">पुराने Order की गतिविधियों का रिकॉर्ड उपलब्ध नहीं है।</div>')+'</div></div><div><b>'+window.money(o.total||0)+'</b><div class="pill">'+safe(o.status||"नया ऑर्डर")+'</div><small class="muted">Delivery: '+safe(o.deliveryStatus||"अभी assign नहीं")+'</small></div></div>';
           }).join("")||'<div class="empty">अभी कोई ऑर्डर नहीं है।</div>');
-        },error=>{
-          const target=document.getElementById("buyjiAdminLiveOrders");
-          if(target)target.innerHTML='<div class="empty">Live Orders नहीं खुले: '+safe(error.message)+'</div>';
-        });
+        },error=>{const target=document.getElementById("buyjiAdminLiveOrders");if(target)target.innerHTML='<div class="empty">Live Orders नहीं खुले: '+safe(error.message)+'</div>';});
         return;
       }
       if(view==="marketplace"){
