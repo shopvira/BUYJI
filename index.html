@@ -559,16 +559,27 @@ async function placeOrder() {
   let phone = document.getElementById("cphone").value.trim();
   let address = document.getElementById("caddress").value.trim();
 
-  // Require a Firebase-verified phone identity before accepting customer orders.
+  // Enforce phone OTP only when the Admin has enabled it.
   try {
-    const customerProfile = await window.db.collection("users").doc(user.uid).get();
+    const [customerProfile, securitySettings] = await Promise.all([
+      window.db.collection("users").doc(user.uid).get(),
+      window.db.collection("settings").doc("security").get()
+    ]);
     const profileData = customerProfile.exists ? customerProfile.data() : {};
-    const verifiedAuthPhone = String(user.phoneNumber || "").replace(/^\\+91/, "");
-    if (profileData.role !== "customer" || profileData.phoneVerified !== true ||
-        !verifiedAuthPhone || verifiedAuthPhone !== phone) {
-      alert("ऑर्डर करने से पहले अपने सत्यापित मोबाइल नंबर से Login करें। मोबाइल नंबर बदलने पर दोबारा OTP Verification जरूरी है।");
+    const requireOtp = securitySettings.exists &&
+      securitySettings.data().requireCustomerOtp === true;
+    if (profileData.role !== "customer") {
+      alert("कृपया Customer अकाउंट से Login करके Order करें।");
       showTab("auth");
       return;
+    }
+    if (requireOtp) {
+      const verifiedAuthPhone = String(user.phoneNumber || "").replace(/^\\+91/, "");
+      if (profileData.phoneVerified !== true || !verifiedAuthPhone || verifiedAuthPhone !== phone) {
+        alert("ऑर्डर करने से पहले अपने मोबाइल नंबर का OTP Verification करें।");
+        showTab("auth");
+        return;
+      }
     }
   } catch (error) {
     console.error("BUYJI customer verification check failed:", error);
