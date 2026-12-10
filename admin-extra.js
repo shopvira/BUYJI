@@ -54,6 +54,7 @@
         },error=>{const target=document.getElementById("buyjiAdminLiveOrders");if(target)target.innerHTML='<div class="empty">Live Orders नहीं खुले: '+safe(error.message)+'</div>';});
         return;
       }
+      if(view==="areas"){return window.buyjiRenderDeliveryAreas();}
       if(view==="security"){
         const snap=await window.db.collection("settings").doc("security").get(),x=snap.exists?snap.data():{};
         const enabled=x.requireCustomerOtp===true;
@@ -149,6 +150,15 @@
       await window.renderBUYJIAdminExtra("visibility");
     }
   };
+  window.buyjiRenderDeliveryAreas=async function(){
+    const snap=await window.db.collection("settings").doc("deliveryAreas").get(),areas=snap.exists&&Array.isArray(snap.data().areas)?snap.data().areas:[];
+    const list=areas.map(a=>'<div class="setting-row"><span><b>'+safe(a.pincode)+'</b><br><small>'+safe(a.district)+' · '+(a.enabled?'Delivery ON':'Delivery OFF')+'</small></span><span><button class="smallbtn secondary" onclick="buyjiToggleDeliveryArea(\\''+safe(a.pincode)+'\\')">'+(a.enabled?'OFF करें':'ON करें')+'</button> <button class="smallbtn secondary" onclick="buyjiDeleteDeliveryArea(\\''+safe(a.pincode)+'\\')">हटाएँ</button></span></div>').join("")||'<div class="empty">अभी कोई PIN Code नहीं जोड़ा गया है।</div>';
+    frame("Delivery PIN & District","केवल ON किए गए PIN Code में Customer Order कर पाएँगे",'<label>6 अंकों का PIN Code</label><input id="buyjiAreaPin" inputmode="numeric" maxlength="6" placeholder="जैसे 854311"><label>District</label><input id="buyjiAreaDistrict" placeholder="जैसे Araria"><button onclick="buyjiAddDeliveryArea()">PIN Code जोड़ें</button><p class="admin-note">एक-एक PIN Code जोड़ें। Delivery OFF करने पर नए Orders रुक जाएँगे।</p><h4>Serviceable PIN Codes</h4>'+list);
+  };
+  async function buyjiChangeAreas(change){if(!await adminOnly())throw new Error("केवल Admin यह सेटिंग बदल सकता है।");const ref=window.db.collection("settings").doc("deliveryAreas"),snap=await ref.get(),areas=snap.exists&&Array.isArray(snap.data().areas)?snap.data().areas:[];await ref.set({areas:change(areas),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.auth.currentUser.uid},{merge:true});await window.buyjiLogAdminActivity?.("Delivery area settings updated","deliveryAreas","PIN Code list changed");await window.buyjiRenderDeliveryAreas();}
+  window.buyjiAddDeliveryArea=async function(){const pin=String($("buyjiAreaPin")?.value||"").trim(),district=String($("buyjiAreaDistrict")?.value||"").trim();if(!/^[0-9]{6}$/.test(pin)||!district)return alert("सही 6 अंकों का PIN Code और District भरें।");try{await buyjiChangeAreas(areas=>areas.some(a=>String(a.pincode)===pin)?areas.map(a=>String(a.pincode)===pin?{...a,district,enabled:true}:a):[...areas,{pincode:pin,district,enabled:true}]);}catch(e){alert("PIN Code सेव नहीं हुआ: "+e.message);}};
+  window.buyjiToggleDeliveryArea=async function(pin){try{await buyjiChangeAreas(areas=>areas.map(a=>String(a.pincode)===String(pin)?{...a,enabled:a.enabled!==true}:a));}catch(e){alert("सेटिंग नहीं बदली: "+e.message);}};
+  window.buyjiDeleteDeliveryArea=async function(pin){if(!confirm("इस PIN Code को हटाना चाहते हैं?"))return;try{await buyjiChangeAreas(areas=>areas.filter(a=>String(a.pincode)!==String(pin)));}catch(e){alert("PIN Code नहीं हटाया गया: "+e.message);}};
   window.buyjiSaveCustomerOtpSetting=async function(enabled){
     try{
       if(!await adminOnly())throw new Error("केवल Admin यह सेटिंग बदल सकता है।");
