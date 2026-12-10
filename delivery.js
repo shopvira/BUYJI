@@ -100,6 +100,7 @@
       const a=snap.data();
       if(status==="approved")await window.db.collection("users").doc(uid).set({role:"delivery",deliveryStatus:"active",name:a.name,phone:a.phone,city:a.city,vehicle:a.vehicle},{merge:true});
       await ref.update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:window.auth.currentUser.uid});
+       await window.buyjiLogAdminActivity?.("Delivery application "+status,uid,"Delivery Partner application reviewed");
       await window.svRenderAdminDelivery();
     }catch(e){alert("आवेदन अपडेट नहीं हुआ: "+e.message);}
   };
@@ -112,12 +113,13 @@
       const o=orderSnap.data();if(o.status!=="तैयार है"||(o.sellerUids||[]).length!==1||o.deliveryUid)throw new Error("यह ऑर्डर अभी असाइन करने योग्य नहीं है।");
       const d=driverSnap.data();
       await window.db.collection("orders").doc(orderId).update({deliveryUid:driverUid,deliveryName:d.name||"",deliveryPhone:d.phone||"",deliveryStatus:"assigned",assignedAt:firebase.firestore.FieldValue.serverTimestamp(),status:"डिलीवरी असाइन हुई",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:firebase.firestore.FieldValue.arrayUnion({status:"Delivery Boy assign हुआ",byRole:"admin",byUid:window.auth.currentUser.uid,byName:window.auth.currentUser.displayName||"Admin",at:new Date().toISOString()})});
+       await window.buyjiLogAdminActivity?.("Delivery partner assigned",orderId,"Assigned to "+(d.name||driverUid));
       await window.svRenderAdminDelivery();
     }catch(e){alert("Delivery assign नहीं हुई: "+e.message);}
   };
   window.svSuspendDelivery=async function(uid){
     if(!await isAdmin()||!confirm("क्या इस Delivery Partner को Suspend करना है?"))return;
-    try{await window.db.collection("users").doc(uid).update({deliveryStatus:"suspended"});await window.svRenderAdminDelivery();}
+    try{await window.db.collection("users").doc(uid).update({deliveryStatus:"suspended"});await window.buyjiLogAdminActivity?.("Delivery partner suspended",uid,"Delivery account suspended by Admin");await window.svRenderAdminDelivery();}
     catch(e){alert("Suspend नहीं हुआ: "+e.message);}
   };
   const oldShow=window.showTab;
