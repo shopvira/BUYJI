@@ -88,7 +88,7 @@
       const ready=ordersSnap.docs.map(d=>({...d.data(),firestoreId:d.id})).filter(o=>o.status==="तैयार है"&&(o.sellerUids||[]).length===1&&!o.deliveryUid);
       const driverOptions=drivers.map(d=>'<option value="'+esc(d.uid)+'">'+esc(d.name||d.email||d.uid)+' · '+esc(d.phone||"")+'</option>').join("");
       const readyHtml=ready.map(o=>'<div class="orderline"><div class="grow"><b>'+esc(o.id||o.firestoreId)+' · '+esc(o.name||"ग्राहक")+'</b><div class="muted">'+esc(o.address||"")+' · '+esc(o.phone||"")+'</div></div><div style="min-width:170px"><select id="dpAssign_'+esc(o.firestoreId)+'"><option value="">Delivery Boy चुनें</option>'+driverOptions+'</select><button class="smallbtn" style="margin-top:6px" onclick="svAssignDelivery(\''+esc(o.firestoreId)+'\',document.getElementById(\'dpAssign_'+esc(o.firestoreId)+'\').value)">Assign करें</button></div></div>').join("")||'<div class="empty">अभी कोई तैयार और unassigned ऑर्डर नहीं है। Single-seller ऑर्डर ही इस चरण में assign होंगे।</div>';
-      const driverHtml=drivers.map(d=>'<div class="orderline"><div class="grow"><b>'+esc(d.name||"Delivery Partner")+'</b><div class="muted">'+esc(d.phone||"")+' · '+esc(d.email||"")+'</div></div><span class="pill">Active</span><button class="smallbtn" onclick="svSuspendDelivery(\''+esc(d.uid)+'\')">Suspend</button></div>').join("")||'<div class="empty">अभी कोई Active Delivery Partner नहीं है।</div>';
+      const driverHtml=drivers.map(d=>'<div class="orderline"><div class="grow"><b>'+esc(d.name||"Delivery Partner")+'</b><div class="muted">'+esc(d.phone||"")+' · '+esc(d.email||"")+'</div><label>Delivery PIN Codes (comma separated)</label><input id="dpPins_'+esc(d.uid)+'" value="'+esc((d.deliveryPincodes||[]).join(", "))+'" placeholder="854311, 854312"><button class="smallbtn secondary" onclick="svSaveDriverPincodes(\''+esc(d.uid)+'\')">Area सेव करें</button></div><span class="pill">Active</span><button class="smallbtn" onclick="svSuspendDelivery(\''+esc(d.uid)+'\')">Suspend</button></div>').join("")||'<div class="empty">अभी कोई Active Delivery Partner नहीं है।</div>';
       box.innerHTML='<div class="admin-card"><div class="admin-card-head"><div><h3>Delivery Partner आवेदन</h3><p>'+pending.length+' आवेदन मंजूरी के इंतजार में</p></div><button class="secondary" onclick="svRenderAdminDelivery()">Refresh</button></div>'+appHtml+'</div><div class="admin-card" style="margin-top:12px"><div class="admin-card-head"><div><h3>Active Delivery Boys</h3><p>मंजूर किए गए Delivery Partners</p></div></div>'+driverHtml+'</div><div class="admin-card" style="margin-top:12px"><div class="admin-card-head"><div><h3>Ready Orders — Assign Delivery</h3><p>Seller द्वारा सामान तैयार बताने के बाद assign करें।</p></div></div>'+readyHtml+'</div>';
     }catch(e){box.innerHTML='<div class="admin-card empty">'+esc(e.message)+'</div>';}
   };
@@ -112,10 +112,18 @@
       if(!orderSnap.exists||!driverSnap.exists||driverSnap.data().role!=="delivery"||driverSnap.data().deliveryStatus==="suspended")throw new Error("ऑर्डर या Active Delivery Boy नहीं मिला।");
       const o=orderSnap.data();if(o.status!=="तैयार है"||(o.sellerUids||[]).length!==1||o.deliveryUid)throw new Error("यह ऑर्डर अभी असाइन करने योग्य नहीं है।");
       const d=driverSnap.data();
+      const driverPins=Array.isArray(d.deliveryPincodes)?d.deliveryPincodes.map(String):[];
+      if(!o.pincode||!driverPins.includes(String(o.pincode)))throw new Error("इस Delivery Boy को Order का PIN Code असाइन नहीं है। पहले Delivery Area सेट करें।");
       await window.db.collection("orders").doc(orderId).update({deliveryUid:driverUid,deliveryName:d.name||"",deliveryPhone:d.phone||"",deliveryStatus:"assigned",assignedAt:firebase.firestore.FieldValue.serverTimestamp(),status:"डिलीवरी असाइन हुई",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:firebase.firestore.FieldValue.arrayUnion({status:"Delivery Boy assign हुआ",byRole:"admin",byUid:window.auth.currentUser.uid,byName:window.auth.currentUser.displayName||"Admin",at:new Date().toISOString()})});
        await window.buyjiLogAdminActivity?.("Delivery partner assigned",orderId,"Assigned to "+(d.name||driverUid));
       await window.svRenderAdminDelivery();
     }catch(e){alert("Delivery assign नहीं हुई: "+e.message);}
+  };
+  window.svSaveDriverPincodes=async function(uid){
+    if(!await isAdmin())return alert("केवल Admin यह बदलाव कर सकता है।");
+    const raw=$("dpPins_"+uid)?.value||"",pins=[...new Set(raw.split(",").map(x=>x.trim()).filter(Boolean))];
+    if(pins.some(x=>!/^\\d{6}$/.test(x)))return alert("हर PIN Code 6 अंकों का होना चाहिए।");
+    try{await window.db.collection("users").doc(uid).update({deliveryPincodes:pins});alert("Delivery Area सेव हो गया।");await window.svRenderAdminDelivery();}catch(e){alert("Delivery Area सेव नहीं हुआ: "+e.message);}
   };
   window.svSuspendDelivery=async function(uid){
     if(!await isAdmin()||!confirm("क्या इस Delivery Partner को Suspend करना है?"))return;
