@@ -255,6 +255,13 @@ body.buyji-mobile .sv-shortcuts button .sv-category-emoji{font-size:25px!importa
     <div id="authRegisterFields" class="hide">
       <label>पूरा नाम</label><input id="authName" type="text" placeholder="अपना पूरा नाम">
       <label>मोबाइल नंबर</label><input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+      <div id="recaptcha-container" style="margin:12px 0"></div>
+      <button type="button" id="sendCustomerOtpBtn" class="secondary" onclick="sendCustomerOtp()">मोबाइल पर OTP भेजें</button>
+      <div id="customerOtpStep" class="hide">
+        <label>OTP दर्ज करें</label><input id="customerOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 अंकों का OTP">
+        <button type="button" id="verifyCustomerOtpBtn" onclick="verifyCustomerOtp()">OTP Verify करके Register करें</button>
+      </div>
+      <p class="muted">पहली बार Register करने पर मोबाइल OTP सत्यापन अनिवार्य है।</p>
     </div>
     <label>ईमेल</label><input id="authEmail" type="email" placeholder="अपना ईमेल लिखें">
     <label>पासवर्ड</label><input id="authPassword" type="password" placeholder="कम से कम 6 अक्षर">
@@ -1051,35 +1058,86 @@ window.db.collection("products").onSnapshot(snapshot=>{
   document.getElementById("authMessage").textContent="";
  }
  function openAuthOrAccount(){showTab(window.auth?.currentUser?"account":"auth");}
+ let svCustomerOtpConfirmation=null;
+ let svCustomerOtpRecaptcha=null;
+ let svCustomerOtpSending=false;
+ function svCustomerAuthMessage(message){document.getElementById("authMessage").textContent=message;}
+ function svGetCustomerRegistration(){
+   return {
+     name:document.getElementById("authName").value.trim(),
+     phone:document.getElementById("authPhone").value.trim(),
+     email:document.getElementById("authEmail").value.trim(),
+     password:document.getElementById("authPassword").value
+   };
+ }
  function registerUser(){
-  let name=document.getElementById("authName").value.trim();
-  let phone=document.getElementById("authPhone").value.trim();
-  let email=document.getElementById("authEmail").value.trim();
-  let password=document.getElementById("authPassword").value;
-
-  if(!name || !/^[0-9]{10}$/.test(phone) || !email || password.length<6){
-    document.getElementById("authMessage").textContent="नाम, सही 10 अंकों का मोबाइल, ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें।";
-    return;
-  }
-
-  window.auth.createUserWithEmailAndPassword(email,password)
-  .then(async (result)=>{
-    await window.db.collection("users").doc(result.user.uid).set({
-      name,
-      phone,
-      email,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    document.getElementById("authMessage").textContent="अकाउंट बन गया! BUYJI में आपका स्वागत है।";
+   const d=svGetCustomerRegistration();
+   if(!d.name||!/^[0-9]{10}$/.test(d.phone)||!d.email||d.password.length<6){
+     svCustomerAuthMessage("नाम, सही 10 अंकों का मोबाइल, ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें।");return;
+   }
+   if(!svCustomerOtpConfirmation){svCustomerAuthMessage("पहले मोबाइल पर OTP भेजकर Verify करें।");return;}
+   verifyCustomerOtp();
+ }
+ async function sendCustomerOtp(){
+   if(svCustomerOtpSending)return;
+   const d=svGetCustomerRegistration();
+   if(!d.name||!/^[0-9]{10}$/.test(d.phone)||!d.email||d.password.length<6){
+     svCustomerAuthMessage("OTP भेजने से पहले नाम, 10 अंकों का मोबाइल, ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें।");return;
+   }
+   const sendBtn=document.getElementById("sendCustomerOtpBtn");
+   try{
+     svCustomerOtpSending=true;sendBtn.disabled=true;
+     const methods=await window.auth.fetchSignInMethodsForEmail(d.email);
+     if(methods&&methods.length){throw new Error("यह ईमेल पहले से registered है। कृपया Login करें।");}
+     if(!svCustomerOtpRecaptcha){
+       svCustomerOtpRecaptcha=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"normal"});
+       await svCustomerOtpRecaptcha.render();
+     }
+     svCustomerOtpConfirmation=await window.auth.signInWithPhoneNumber("+91"+d.phone,svCustomerOtpRecaptcha);
+     document.getElementById("customerOtpStep").classList.remove("hide");
+     svCustomerAuthMessage("OTP भेज दिया गया है। SMS में आया 6 अंकों का OTP दर्ज करें।");
+     sendBtn.textContent="OTP दोबारा भेजें";
+   }catch(error){
+     svCustomerOtpConfirmation=null;
+     svCustomerAuthMessage(error.message||"OTP नहीं भेजा जा सका। मोबाइल नंबर और Firebase Phone Authentication सेटिंग जाँचें।");
+     if(error.code==="auth/email-already-in-use"){setAuthMode("login");}
+     if(error.code==="auth/too-many-requests")svCustomerAuthMessage("बहुत बार प्रयास हुआ है। कुछ समय बाद फिर कोशिश करें।");
+   }finally{svCustomerOtpSending=false;sendBtn.disabled=false;}
+ }
+ async function verifyCustomerOtp(){
+   const d=svGetCustomerRegistration();
+   const code=document.getElementById("customerOtpCode").value.trim();
+   if(!svCustomerOtpConfirmation){svCustomerAuthMessage("पहले OTP भेजें।");return;}
+   if(!/^\\d{6}$/.test(code)){svCustomerAuthMessage("कृपया 6 अंकों का सही OTP दर्ज करें।");return;}
+   const verifyBtn=document.getElementById("verifyCustomerOtpBtn");
+   try{
+     verifyBtn.disabled=true;
+     const phoneResult=await svCustomerOtpConfirmation.confirm(code);
+     const credential=firebase.auth.EmailAuthProvider.credential(d.email,d.password);
+     const linked=await phoneResult.user.linkWithCredential(credential);
+     await window.db.collection("users").doc(linked.user.uid).set({
+       name:d.name,phone:d.phone,email:d.email,role:"customer",phoneVerified:true,
+       phoneVerifiedAt:firebase.firestore.FieldValue.serverTimestamp(),
+       createdAt:firebase.firestore.FieldValue.serverTimestamp()
+     },{merge:true});
+     window.svUserRole="customer";
+     svCustomerOtpConfirmation=null;
+     svCustomerAuthMessage("मोबाइल नंबर Verify हो गया और BUYJI अकाउंट बन गया!");
      showTab("home");
-  })
-  .catch(error=>{
-    if(error.code==="auth/email-already-in-use"){
-      document.getElementById("authMessage").textContent="यह ईमेल पहले से registered है। कृपया Login करें।";
-      setAuthMode("login");
-    }else document.getElementById("authMessage").textContent=error.message;
-  });
-}
+   }catch(error){
+     console.error("BUYJI customer OTP verification failed:",error);
+     if(error.code==="auth/email-already-in-use"){
+       svCustomerAuthMessage("यह ईमेल पहले से किसी अकाउंट में उपयोग है। Login करें।");
+       await window.auth.signOut();setAuthMode("login");
+     }else if(error.code==="auth/invalid-verification-code"){
+       svCustomerAuthMessage("OTP गलत है। SMS में आया सही OTP दर्ज करें।");
+     }else if(error.code==="auth/code-expired"){
+       svCustomerAuthMessage("OTP की समय-सीमा समाप्त हो गई। नया OTP भेजें।");
+     }else{
+       svCustomerAuthMessage(error.message||"OTP Verify नहीं हो सका।");
+     }
+   }finally{verifyBtn.disabled=false;}
+ }
 
 function loginUser(){
   let email=document.getElementById("authEmail").value.trim();
