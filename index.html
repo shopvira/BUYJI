@@ -264,13 +264,16 @@ body.buyji-mobile .sv-mobile-bottom button small{position:absolute!important;top
     <div id="authRegisterFields" class="hide">
       <label>पूरा नाम</label><input id="authName" type="text" placeholder="अपना पूरा नाम">
       <label>मोबाइल नंबर</label><input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
-      <div id="recaptcha-container" style="margin:12px 0"></div>
-      <button type="button" id="sendCustomerOtpBtn" class="secondary" onclick="sendCustomerOtp()">मोबाइल पर OTP भेजें</button>
-      <div id="customerOtpStep" class="hide">
-        <label>OTP दर्ज करें</label><input id="customerOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 अंकों का OTP">
-        <button type="button" id="verifyCustomerOtpBtn" onclick="verifyCustomerOtp()">OTP Verify करके Register करें</button>
+      <div id="customerOtpControls" class="hide">
+        <div id="recaptcha-container" style="margin:12px 0"></div>
+        <button type="button" id="sendCustomerOtpBtn" class="secondary" onclick="sendCustomerOtp()">मोबाइल पर OTP भेजें</button>
+        <div id="customerOtpStep" class="hide">
+          <label>OTP दर्ज करें</label><input id="customerOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 अंकों का OTP">
+          <button type="button" id="verifyCustomerOtpBtn" onclick="verifyCustomerOtp()">OTP Verify करके Register करें</button>
+        </div>
+        <p class="muted">Admin द्वारा OTP चालू किए जाने पर मोबाइल सत्यापन अनिवार्य होगा।</p>
       </div>
-      <p class="muted">पहली बार Register करने पर मोबाइल OTP सत्यापन अनिवार्य है।</p>
+      <p id="customerOtpOffNote" class="muted">फिलहाल मोबाइल OTP बंद है। नाम, मोबाइल, ईमेल और पासवर्ड से अकाउंट बना सकते हैं।</p>
     </div>
     <label>ईमेल</label><input id="authEmail" type="email" placeholder="अपना ईमेल लिखें">
     <label>पासवर्ड</label><input id="authPassword" type="password" placeholder="कम से कम 6 अक्षर">
@@ -364,7 +367,7 @@ body.buyji-mobile .sv-mobile-bottom button small{position:absolute!important;top
     <button class="admin-link" onclick="adminView('products',this)">◇ <span>Products</span></button>
     <button class="admin-link" onclick="adminView('customers',this)">♙ <span>Customers</span></button>
     <button class="admin-link" onclick="adminView('sellers',this)">♧ <span>Seller approvals</span></button><button class="admin-link" onclick="adminView('delivery',this)">🚚 <span>Delivery Team</span></button><button class="admin-link" onclick="adminView('activity',this)">◷ <span>Admin Activity Log</span></button>
-<button class="admin-link" onclick="adminView('categories',this)">▦ <span>Categories</span></button><button class="admin-link" onclick="adminView('coupons',this)">％ <span>Coupons & Offers</span></button><button class="admin-link" onclick="adminView('returns',this)">↩ <span>Returns / Refunds</span></button><button class="admin-link" onclick="adminView('payments',this)">₹ <span>Payments / Payouts</span></button><button class="admin-link" onclick="adminView('banners',this)">▣ <span>Homepage Banners</span></button><button class="admin-link" onclick="adminView('reviews',this)">☆ <span>Reviews</span></button><button class="admin-link" onclick="adminView('shipping',this)">🚚 <span>Shipping</span></button><button class="admin-link" onclick="adminView('staff',this)">♙ <span>Admin & Staff</span></button><button class="admin-link" onclick="adminView('reports',this)">▥ <span>Reports</span></button><button class="admin-link" onclick="adminView('visibility',this)">◉ <span>Storefront visibility</span></button>
+<button class="admin-link" onclick="adminView('categories',this)">▦ <span>Categories</span></button><button class="admin-link" onclick="adminView('coupons',this)">％ <span>Coupons & Offers</span></button><button class="admin-link" onclick="adminView('returns',this)">↩ <span>Returns / Refunds</span></button><button class="admin-link" onclick="adminView('payments',this)">₹ <span>Payments / Payouts</span></button><button class="admin-link" onclick="adminView('banners',this)">▣ <span>Homepage Banners</span></button><button class="admin-link" onclick="adminView('reviews',this)">☆ <span>Reviews</span></button><button class="admin-link" onclick="adminView('shipping',this)">🚚 <span>Shipping</span></button><button class="admin-link" onclick="adminView('staff',this)">♙ <span>Admin & Staff</span></button><button class="admin-link" onclick="adminView('reports',this)">▥ <span>Reports</span></button><button class="admin-link" onclick="adminView('visibility',this)">◉ <span>Storefront visibility</span></button><button class="admin-link" onclick="adminView('security',this)">🔐 <span>Security & Login</span></button>
     <div class="admin-side-bottom"><span class="admin-avatar">A</span><div><b>Administrator</b><small>BUYJI workspace</small></div></div>
   </aside>
   <div class="admin-main">
@@ -952,7 +955,7 @@ function filterAdminCustomers(){
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
   if(button) button.classList.add("selected");
-  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",visibility:"Storefront visibility",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",marketplace:"Marketplace Settings",staff:"Admin & Staff",reports:"Reports",delivery:"Delivery Team",activity:"Admin Activity Log"};
+  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals",categories:"Categories",visibility:"Storefront visibility",security:"Security & Login",coupons:"Coupons & Offers",returns:"Returns / Refunds",payments:"Payments / Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",marketplace:"Marketplace Settings",staff:"Admin & Staff",reports:"Reports",delivery:"Delivery Team",activity:"Admin Activity Log"};
   document.getElementById("adminPageTitle").textContent=titles[view]||"BUYJI Management";
   const access=document.getElementById("adminAccess"),extra=document.getElementById("adminExtra");
   if(view==="overview"){access.classList.remove("hide");extra.classList.add("hide");renderAdmin();return;}
@@ -1134,6 +1137,7 @@ window.db.collection("products").onSnapshot(snapshot=>{
   const otpCode=document.getElementById("customerOtpCode");if(otpCode)otpCode.value="";
   document.getElementById("authTitle").textContent=registering?"नया BUYJI अकाउंट बनाएँ":"BUYJI में Login करें";
   document.getElementById("authRegisterFields").classList.toggle("hide",!registering);
+  if(registering)window.svApplyCustomerOtpSetting?.();
   document.getElementById("authSubmitBtn").textContent=registering?"Register करें":"Login करें";
   document.getElementById("authSubmitBtn").onclick=registering?registerUser:loginUser;
   document.getElementById("authSwitchHint").textContent=registering?"पहले से अकाउंट है? Login करें।":"पहली बार BUYJI पर आए हैं? नया अकाउंट बनाने के लिए Register चुनें।";
@@ -1146,6 +1150,19 @@ window.db.collection("products").onSnapshot(snapshot=>{
  let svCustomerOtpRecaptcha=null;
  let svCustomerOtpSending=false;
  function svCustomerAuthMessage(message){document.getElementById("authMessage").textContent=message;}
+ window.svApplyCustomerOtpSetting=async function(){
+   const controls=document.getElementById("customerOtpControls"),note=document.getElementById("customerOtpOffNote");
+   try{
+     const snap=await window.db.collection("settings").doc("security").get();
+     const enabled=snap.exists&&snap.data().requireCustomerOtp===true;
+     if(controls)controls.classList.toggle("hide",!enabled);
+     if(note)note.classList.toggle("hide",enabled);
+   }catch(error){
+     if(controls)controls.classList.remove("hide");
+     if(note)note.classList.add("hide");
+     console.warn("Customer OTP setting could not be loaded:",error.message);
+   }
+ };
  function svGetCustomerRegistration(){
    return {
      name:document.getElementById("authName").value.trim(),
@@ -1154,13 +1171,31 @@ window.db.collection("products").onSnapshot(snapshot=>{
      password:document.getElementById("authPassword").value
    };
  }
- function registerUser(){
+ async function registerUser(){
    const d=svGetCustomerRegistration();
    if(!d.name||!/^[0-9]{10}$/.test(d.phone)||!d.email||d.password.length<6){
      svCustomerAuthMessage("नाम, सही 10 अंकों का मोबाइल, ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें।");return;
    }
-   if(!svCustomerOtpConfirmation){svCustomerAuthMessage("पहले मोबाइल पर OTP भेजकर Verify करें।");return;}
-   verifyCustomerOtp();
+   try{
+     const security=await window.db.collection("settings").doc("security").get();
+     const requireOtp=security.exists&&security.data().requireCustomerOtp===true;
+     if(requireOtp){
+       if(!svCustomerOtpConfirmation){svCustomerAuthMessage("पहले मोबाइल पर OTP भेजकर Verify करें।");return;}
+       await verifyCustomerOtp();return;
+     }
+     const credential=await window.auth.createUserWithEmailAndPassword(d.email,d.password);
+     await credential.user.updateProfile({displayName:d.name});
+     await window.db.collection("users").doc(credential.user.uid).set({
+       name:d.name,phone:d.phone,email:d.email,role:"customer",phoneVerified:false,
+       createdAt:firebase.firestore.FieldValue.serverTimestamp()
+     },{merge:true});
+     window.svUserRole="customer";
+     svCustomerAuthMessage("BUYJI अकाउंट सफलतापूर्वक बन गया!");
+     showTab("home");
+   }catch(error){
+     console.error("BUYJI customer registration failed:",error);
+     svCustomerAuthMessage(error.code==="auth/email-already-in-use"?"यह ईमेल पहले से registered है। कृपया Login करें।":(error.message||"Register नहीं हो सका।"));
+   }
  }
  async function sendCustomerOtp(){
    if(svCustomerOtpSending)return;
@@ -1277,7 +1312,7 @@ window.auth.onAuthStateChanged(async (user)=>{
   if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
 </script>
-<script src="admin-extra.js?v=20261209-2"></script>
+<script src="admin-extra.js?v=20261210-7"></script>
 <script src="customer-store.js?v=20261210-5"></script>
 <script src="seller-extra.js?v=20261208-1"></script>
 <script src="delivery.js?v=20261210-6"></script>
