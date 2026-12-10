@@ -489,6 +489,23 @@ async function placeOrder() {
   let phone = document.getElementById("cphone").value.trim();
   let address = document.getElementById("caddress").value.trim();
 
+  // Require a Firebase-verified phone identity before accepting customer orders.
+  try {
+    const customerProfile = await window.db.collection("users").doc(user.uid).get();
+    const profileData = customerProfile.exists ? customerProfile.data() : {};
+    const verifiedAuthPhone = String(user.phoneNumber || "").replace(/^\\+91/, "");
+    if (profileData.role !== "customer" || profileData.phoneVerified !== true ||
+        !verifiedAuthPhone || verifiedAuthPhone !== phone) {
+      alert("ऑर्डर करने से पहले अपने सत्यापित मोबाइल नंबर से Login करें। मोबाइल नंबर बदलने पर दोबारा OTP Verification जरूरी है।");
+      showTab("auth");
+      return;
+    }
+  } catch (error) {
+    console.error("BUYJI customer verification check failed:", error);
+    alert("Customer Verification जाँच नहीं हो सकी। कृपया दोबारा कोशिश करें।");
+    return;
+  }
+
   if (!name || !/^[0-9]{10}$/.test(phone) || !address) {
     alert("कृपया नाम, सही 10 अंकों का मोबाइल नंबर और पूरा पता भरें।");
     return;
