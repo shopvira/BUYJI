@@ -54,6 +54,15 @@
         },error=>{const target=document.getElementById("buyjiAdminLiveOrders");if(target)target.innerHTML='<div class="empty">Live Orders नहीं खुले: '+safe(error.message)+'</div>';});
         return;
       }
+      if(view==="security"){
+        const snap=await window.db.collection("settings").doc("security").get(),x=snap.exists?snap.data():{};
+        const enabled=x.requireCustomerOtp===true;
+        frame("Security & Login","Customer registration verification को नियंत्रित करें",
+          '<div class="setting-row"><span><b>Customer OTP Verification</b><br><small>नए Customer Register करते समय मोबाइल OTP अनिवार्य करें।</small></span><label style="display:flex;align-items:center;gap:8px;margin:0"><input id="buyjiCustomerOtpToggle" type="checkbox" '+(enabled?"checked":"")+' onchange="buyjiSaveCustomerOtpSetting(this.checked)"><b>'+(enabled?"ON":"OFF")+'</b></label></div>'+
+          '<p class="admin-note">अभी OFF रखने पर ग्राहक नाम, मोबाइल, ईमेल और पासवर्ड से Register कर सकेंगे। Seller, Delivery Partner और Admin की Login व्यवस्था इससे नहीं बदलेगी।</p>'+
+          '<button onclick="buyjiSaveCustomerOtpSetting(document.getElementById(\'buyjiCustomerOtpToggle\').checked)">सेटिंग सेव करें</button>');
+        return;
+      }
       if(view==="marketplace"){
         const [m,s]=await Promise.all([window.db.collection("settings").doc("marketplace").get(),window.db.collection("settings").doc("shipping").get()]);
         const x=m.exists?m.data():{},y=s.exists?s.data():{};
@@ -138,6 +147,21 @@
       console.error("BUYJI visibility save failed:",e);
       alert("बदलाव सेव नहीं हुआ: "+(e.message||"Firebase अनुमति/कनेक्शन जाँचें।"));
       await window.renderBUYJIAdminExtra("visibility");
+    }
+  };
+  window.buyjiSaveCustomerOtpSetting=async function(enabled){
+    try{
+      if(!await adminOnly())throw new Error("केवल Admin यह सेटिंग बदल सकता है।");
+      await window.db.collection("settings").doc("security").set({
+        requireCustomerOtp:!!enabled,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy:window.auth.currentUser.uid
+      },{merge:true});
+      alert("Customer OTP Verification "+(enabled?"ON":"OFF")+" कर दिया गया।");
+      await window.renderBUYJIAdminExtra("security");
+    }catch(error){
+      alert("सेटिंग सेव नहीं हुई: "+(error.message||"Firebase अनुमति जाँचें।"));
+      await window.renderBUYJIAdminExtra("security");
     }
   };
   window.buyjiSaveMarketplace=async function(){
