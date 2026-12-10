@@ -17,7 +17,7 @@ main{max-width:1120px;margin:auto;padding:18px 16px 90px}.hero{background:linear
 .sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 12px}.sectionhead h2{font-size:20px;margin:0}.muted{color:var(--muted);font-size:13px}
 .searchrow{display:flex;gap:9px;margin:12px 0}.searchrow input{flex:1}
 input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-radius:11px;background:white;font:inherit;color:var(--ink);min-width:0}label{font-size:13px;font-weight:700;display:block;margin:10px 0 6px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.product{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.product .pic{height:130px;background:#f0edff;display:grid;place-items:center;font-size:54px}.product .info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}.product h3{font-size:15px;margin:0}.price{font-size:18px;font-weight:900}.old{font-size:12px;color:#999;text-decoration:line-through;margin-left:5px}.product .info button{margin-top:auto;width:100%}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.product{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.product .pic{height:130px;background:#f0edff;display:grid;place-items:center;font-size:54px;overflow:hidden}.product .pic img{width:100%;height:100%;object-fit:cover;display:block}.product .info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}.product h3{font-size:15px;margin:0}.price{font-size:18px;font-weight:900}.old{font-size:12px;color:#999;text-decoration:line-through;margin-left:5px}.product .info button{margin-top:auto;width:100%}
 .chips{display:flex;gap:8px;overflow:auto;padding:4px 0 10px}.chip{border:1px solid var(--line);background:white;color:#514b69;border-radius:999px;padding:8px 13px;white-space:nowrap}.chip.active{background:#eee9ff;color:var(--brand);border-color:#cfc3ff}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f6f3ff;padding:14px;border-radius:13px}.stat b{display:block;font-size:22px;color:var(--brand)}.cartline,.orderline{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.cartline:last-child,.orderline:last-child{border:0}.grow{flex:1;min-width:0}.smallbtn{padding:6px 10px;border-radius:8px}.pill{display:inline-block;background:#e9f7ef;color:var(--green);font-size:11px;padding:4px 8px;border-radius:20px;font-weight:800}
 .empty{text-align:center;padding:35px 12px;color:var(--muted)}.hide{display:none!important}.footer{text-align:center;color:#999;font-size:12px;padding:22px}
@@ -338,7 +338,7 @@ body.buyji-mobile .sv-shortcuts button .sv-category-emoji{font-size:25px!importa
     <div><label>Category</label><select id="pcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>साग</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
     <div><label>कीमत (₹)</label><input id="pprice" type="number" min="1" placeholder="100"></div>
     <div><label>Stock quantity</label><input id="pstock" type="number" min="0" placeholder="10"></div>
-    <div><label>Product emoji</label><input id="pemoji" placeholder="🛍️" maxlength="4"></div>
+    <div><label>Product की असली फोटो</label><input id="pimage" type="file" accept="image/*" capture="environment"><small class="muted">मोबाइल Gallery या Camera से फोटो चुनें (अधिकतम 5 MB)।</small><img id="pimagePreview" alt="Product preview" style="display:none;width:100%;max-width:150px;height:110px;object-fit:cover;border-radius:10px;margin-top:8px"></div><div><label>Product emoji (फोटो न हो तो)</label><input id="pemoji" placeholder="🛍️" maxlength="4"></div>
   </div>
   <button style="margin-top:14px" onclick="addProduct()">Product प्रकाशित करें</button>
 </div>
@@ -458,7 +458,7 @@ function svInferredCategory(product){
  return "";
 }
 function svProductCategory(p){const v=p.cat??p.category??p.categoryName??p.category_name??p.categoryTitle??"";return String(typeof v==="object"?(v.name||v.title||v.label||""):v).trim()||svInferredCategory(p)||"अन्य";}
-function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||p.title||"Product"),cat=svProductCategory(p);if(p.hidden===true||!svIsCategoryVisible(cat))return false;const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=svProductCategory(p),name=String(p.name||p.title||"Product");return `<article class="product" onclick="svTrackRecentlyViewed(${JSON.stringify(p.seller||"BUYJI Seller")})"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"BUYJI Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="event.stopPropagation();svToggleWishlist(${p.id})">♡</button><button onclick="event.stopPropagation();addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
+function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||p.title||"Product"),cat=svProductCategory(p);if(p.hidden===true||!svIsCategoryVisible(cat))return false;const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=svProductCategory(p),name=String(p.name||p.title||"Product");return `<article class="product" onclick="svTrackRecentlyViewed(${JSON.stringify(p.seller||"BUYJI Seller")})"><div class="pic">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(name)}" loading="lazy">`:(p.emoji||"🛍️")}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"BUYJI Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="event.stopPropagation();svToggleWishlist(${p.id})">♡</button><button onclick="event.stopPropagation();addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
 function updateCount(){const count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("cartCount").textContent=count;const mobile=document.getElementById("svBottomCart");if(mobile)mobile.textContent=count;}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
@@ -587,6 +587,23 @@ async function placeOrder() {
   }
 }
 
+async function svUploadProductImage(file,ownerUid,productId){
+  if(!file)return "";
+  if(!file.type||!file.type.startsWith("image/"))throw new Error("कृपया JPG, PNG या WebP फोटो चुनें।");
+  if(file.size>5*1024*1024)throw new Error("फोटो 5 MB से छोटी रखें।");
+  if(!window.storage)throw new Error("Firebase Storage उपलब्ध नहीं है।");
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  const ref=window.storage.ref().child("product-images/"+ownerUid+"/"+productId+"."+ext);
+  const snap=await ref.put(file,{contentType:file.type});
+  return await snap.ref.getDownloadURL();
+}
+function svBindProductImagePreview(inputId,previewId){
+  const input=document.getElementById(inputId),preview=document.getElementById(previewId);
+  if(!input||!preview||input.dataset.previewBound)return;
+  input.dataset.previewBound="1";input.addEventListener("change",()=>{const file=input.files&&input.files[0];if(!file){preview.style.display="none";preview.removeAttribute("src");return;}if(file.size>5*1024*1024){alert("फोटो 5 MB से छोटी रखें।");input.value="";preview.style.display="none";return;}preview.src=URL.createObjectURL(file);preview.style.display="block";});
+}
+svBindProductImagePreview("pimage","pimagePreview");
+svBindProductImagePreview("adminPimage","adminPimagePreview");
 async function addProduct(){
   const user=window.auth&&window.auth.currentUser;
   if(!user){alert("पहले Login करें।");showTab("auth");return;}
@@ -600,9 +617,11 @@ async function addProduct(){
   if(!name||!Number.isFinite(price)||price<=0){alert("Product का नाम और सही कीमत भरें।");return;}
   const product={id:Date.now(),name,cat,category:cat,price,stock,seller:profile.data().shopName||profile.data().name||"BUYJI Seller",sellerUid:user.uid,emoji,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
+    const imageFile=document.getElementById("pimage")?.files?.[0];
+    if(imageFile){product.imageUrl=await svUploadProductImage(imageFile,user.uid,product.id);}
     await window.db.collection("products").doc(String(product.id)).set(product);
     products.unshift(product);save();renderProducts();renderSeller();
-    ["pname","pprice","pstock","pemoji"].forEach(id=>document.getElementById(id).value="");
+    ["pname","pprice","pstock","pemoji","pimage"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});const pv=document.getElementById("pimagePreview");if(pv){pv.style.display="none";pv.removeAttribute("src");}
     alert("Product सभी ग्राहकों के लिए प्रकाशित हो गया।");
   }catch(error){alert("Product प्रकाशित नहीं हुआ: "+error.message);}
 }
@@ -817,7 +836,7 @@ async function renderAdminProducts(){
         <div><label>कैटेगरी</label><select id="adminPcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>साग</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
         <div><label>कीमत (₹)</label><input id="adminPprice" type="number" min="1" placeholder="100"></div>
         <div><label>दुकान / Seller</label><input id="adminPseller" placeholder="BUYJI Store"></div>
-        <div><label>Emoji / आइकन</label><input id="adminPemoji" maxlength="4" placeholder="🛍️"></div>
+        <div><label>Product की असली फोटो</label><input id="adminPimage" type="file" accept="image/*" capture="environment"><small class="muted">Gallery या Camera से फोटो चुनें (अधिकतम 5 MB)।</small><img id="adminPimagePreview" alt="Product preview" style="display:none;width:100%;max-width:150px;height:110px;object-fit:cover;border-radius:10px;margin-top:8px"></div><div><label>Emoji / आइकन (वैकल्पिक)</label><input id="adminPemoji" maxlength="4" placeholder="🛍️"></div>
       </div>
       <button style="margin-top:12px" onclick="addAdminProduct()">Product जोड़ें</button>
     </div>
@@ -837,6 +856,8 @@ async function addAdminProduct(){
   const selectedCat=document.getElementById("adminPcat").value;
   const product={id:Date.now(),name,cat:selectedCat,category:selectedCat,price,seller:document.getElementById("adminPseller").value.trim()||"BUYJI Store",emoji:document.getElementById("adminPemoji").value.trim()||"🛍️"};
   try{
+    const imageFile=document.getElementById("adminPimage")?.files?.[0];
+    if(imageFile){product.imageUrl=await svUploadProductImage(imageFile,window.auth.currentUser.uid,product.id);}
     await window.db.collection("products").doc(String(product.id)).set(product);
     products.unshift(product);save();renderProducts();renderSeller();await renderAdminProducts();
     alert("Product Firebase में सेव हो गया। अब सभी ग्राहकों को दिखेगा।");
