@@ -530,7 +530,8 @@ async function placeOrder() {
     total,
     commission: Math.round(subtotal * marketplace.commissionRate / 100 * 100) / 100,
     status: "नया ऑर्डर",
-    date: new Date().toLocaleString("hi-IN")
+    date: new Date().toLocaleString("hi-IN"),
+    statusHistory: [{status:"नया ऑर्डर",byRole:"customer",byUid:user.uid,at:new Date().toISOString()}]
   };
 
   try {
@@ -655,7 +656,7 @@ async function updateSellerOrderStatus(id,status){
     if(!(order.sellerUids||[]).includes(user.uid)||(order.sellerUids||[]).length!==1)throw new Error("आप इस Order को अपडेट नहीं कर सकते।");
     const transitions={"नया ऑर्डर":"स्वीकार किया","स्वीकार किया":"तैयार है"};
     if(transitions[order.status]!==status)throw new Error("Status क्रम से बदलें: नया → स्वीकार → डिलीवरी → पूरा।");
-    await ref.update({status});
+    await ref.update({status,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:firebase.firestore.FieldValue.arrayUnion({status,byRole:"seller",byUid:user.uid,at:new Date().toISOString()})});
     alert("Order Status अपडेट हो गया।");
     await renderSellerOrders(user);
   }catch(error){
